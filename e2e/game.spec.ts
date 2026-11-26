@@ -16,6 +16,12 @@ async function freshStart(page: Page, query = "") {
   await expect(page.locator("[data-test=new-run]")).toBeVisible();
 }
 
+/** Attend la fin des animations d'entrée en combat (interactions bloquées pendant ce temps). */
+async function settled(page: Page) {
+  await page.waitForFunction(() => !(window as unknown as { __kev: { busy: boolean } }).__kev.busy);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+}
+
 test("écran titre → carte → combat : jouer une carte au toucher puis finir le tour", async ({ page }) => {
   const errors = watchErrors(page);
   await freshStart(page, "&seed=101");
@@ -26,6 +32,7 @@ test("écran titre → carte → combat : jouer une carte au toucher puis finir 
   await expect(page.locator(".card.in-hand")).toHaveCount(5);
   const energy = page.locator("[data-test=energy] span");
   await expect(energy).toHaveText("3");
+  await settled(page);
   // touche une carte jouable deux fois (sélection puis lancement)
   const card = page.locator(".card.in-hand:not(.off)").first();
   const needsTarget = (await page.locator(".enemy").count()) > 1;
@@ -47,6 +54,7 @@ test("glisser une carte vers le haut la joue", async ({ page }) => {
   await page.click("[data-test=new-run]");
   await page.locator(".map-node.reach").first().click({ force: true });
   await expect(page.locator(".card.in-hand")).toHaveCount(5);
+  await settled(page);
   const before = await page.locator(".card.in-hand").count();
   const enemy = await page.locator(".enemy .enemy-sprite").first().boundingBox();
   const card = await page.locator(".card.in-hand:not(.off)").nth(1).boundingBox();

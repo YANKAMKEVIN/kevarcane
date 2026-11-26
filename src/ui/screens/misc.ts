@@ -140,7 +140,7 @@ function actEnd(app: App): HTMLElement {
   const run = app.run!;
   app.setBackground("fond_titre", "dim");
   return h("section", { class: "screen act-screen" },
-    panel(`${ACT_NAME[run.act]} est libérée`, "Un fragment du Phare-Monde se rallume au loin. La caravane reprend la route.",
+    panel(`Acte ${run.act} accompli`, `${ACT_NAME[run.act]} retrouve sa lumière. Un fragment du Phare-Monde se rallume au loin. La caravane reprend la route.`,
       h("p", { class: "act-next" }, `Prochaine étape : ${ACT_NAME[run.act + 1] ?? ""}`),
       h("p", { class: "panel-sub" }, "Tu récupères une grande partie de tes forces."),
       h("button", { class: "btn big primary", "data-test": "next-act", onclick: () => { audio.play("turn"); void app.act({ t: "nextAct" }); } }, "Reprendre la route")));
