@@ -1,0 +1,1 @@
+{ "name": "Kevarcane", "short_name": "Kevarcane", "start_url": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#0d1030", "theme_color": "#0d1030", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

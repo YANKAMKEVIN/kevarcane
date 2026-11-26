@@ -1,0 +1,250 @@
+import { relicDef } from "../data/relics";
+import { cardDef } from "../data/cards";
+import { dispatch, newRun, score } from "../engine/run";
+import type { Action, GameEvent, RunState } from "../engine/types";
+import { SaveStore, type KV, type SaveData } from "../save/save";
+import { artUrl } from "./assets";
+import { audio } from "./audio";
+import { cardEl } from "./card";
+import { clear, h } from "./dom";
+import { Particles } from "./fx/particles";
+import { CombatView } from "./screens/combat";
+import { renderMap } from "./screens/map";
+import { renderScreen } from "./screens/misc";
+import { renderTitle } from "./screens/title";
+
+export const STAGE_W = 720;
+export const STAGE_H = 1280;
+
+const ACT_BG: Record<number, string> = { 1: "fond_dunes", 2: "fond_sylve", 3: "fond_citadelle" };
+export const ACT_NAME: Record<number, string> = { 1: "Les Dunes d'Opale", 2: "La Sylve de Verre", 3: "La Citadelle d'Éclipse" };
+
+export class App {
+  readonly stage: HTMLElement;
+  readonly bg: HTMLElement;
+  readonly layer: HTMLElement;
+  readonly overlay: HTMLElement;
+  readonly fx: Particles;
+  readonly store: SaveStore;
+  save: SaveData;
+  run: RunState | null;
+  combat: CombatView | null = null;
+  busy = false;
+  onTitle = true;
+  /** Multiplicateur global des durées d'animation (tests : ~0). */
+  animScale = 1;
+
+  constructor(root: HTMLElement, kv: KV) {
+    this.store = new SaveStore(kv);
+    const loaded = this.store.load();
+    this.save = loaded.data;
+    this.run = this.save.run;
+    audio.setVolumes(this.save.settings.sfx, this.save.settings.music);
+    this.bg = h("div", { class: "bg" });
+    this.layer = h("div", { class: "layer" });
+    const canvas = h("canvas", { class: "fx" });
+    this.overlay = h("div", { class: "overlay" });
+    this.stage = h("div", { class: "stage", id: "stage" }, this.bg, this.layer, canvas, this.overlay);
+    const backdrop = h("div", { class: "backdrop" });
+    root.append(backdrop, this.stage);
+    this.fx = new Particles(canvas);
+    this.fx.reduced = this.save.settings.reducedMotion;
+    document.documentElement.classList.toggle("reduced", this.save.settings.reducedMotion);
+    const fit = () => this.fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", fit);
+    this.fit();
+    if (loaded.source === "backup") this.toast("Sauvegarde restaurée depuis la copie de secours.");
+    document.addEventListener("pointerdown", () => audio.unlock(), { once: true });
+    // expose pour les tests de bout en bout
+    (window as unknown as { __kev: App }).__kev = this;
+  }
+
+  fit() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Les téléphones très hauts utilisent toute la hauteur (scène allongée).
+    const hgt = vw / vh < STAGE_W / STAGE_H ? Math.min(1560, Math.round((STAGE_W * vh) / vw)) : STAGE_H;
+    this.stage.style.height = `${hgt}px`;
+    const s = Math.min(vw / STAGE_W, vh / hgt);
+    this.stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    this.fx.resize();
+  }
+
+  setBackground(id: string, extraClass = "") {
+    const url = artUrl(id);
+    this.bg.className = `bg ${extraClass} bg-${id}`;
+    this.bg.style.backgroundImage = url ? `url(${url})` : "";
+    const back = document.querySelector<HTMLElement>(".backdrop");
+    if (back) back.style.backgroundImage = url ? `url(${url})` : "";
+  }
+
+  persist() {
+    this.save.run = this.run;
+    this.store.save(this.save);
+  }
+
+  /** Graine imposée (paramètre d'URL ?seed=…), sinon aléatoire. */
+  fixedSeed: number | null = null;
+
+  newGame(seed = this.fixedSeed ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
+    this.run = newRun(seed);
+    this.save.profile.runs++;
+    this.onTitle = false;
+    this.persist();
+    audio.startMusic(1);
+    this.render();
+  }
+
+  continueGame() {
+    this.onTitle = false;
+    audio.startMusic(this.run?.act ?? 1);
+    this.render();
+  }
+
+  toTitle() {
+    this.onTitle = true;
+    this.render();
+  }
+
+  /** Applique une action joueur, sauvegarde, puis anime / ré-affiche. */
+  async act(a: Action): Promise<void> {
+    if (!this.run || this.busy) return;
+    const before = this.run.screen;
+    const snapshot = before === "combat" ? structuredClone(this.run) : null;
+    let ev: GameEvent[];
+    try {
+      ev = dispatch(this.run, a);
+    } catch (e) {
+      console.warn(e);
+      return;
+    }
+    this.trackProfile(ev);
+    this.persist();
+    if (this.combat && snapshot && (before === "combat" || this.run.screen === "combat")) {
+      this.busy = true;
+      try {
+        await this.combat.animate(snapshot, ev);
+      } finally {
+        this.busy = false;
+      }
+      if (this.run.screen === "combat") {
+        this.combat.refresh();
+        return;
+      }
+      await this.combat.outro(this.run.screen === "defaite" ? "lose" : "win");
+    }
+    if (this.run.screen === "victoire" || this.run.screen === "defaite") this.finishRun();
+    this.render();
+  }
+
+  private trackProfile(ev: GameEvent[]) {
+    for (const e of ev) if (e.e === "fusion") this.save.profile.totalFusions++;
+    if (this.run) {
+      const seen = new Set(this.save.profile.seenCards);
+      for (const c of this.run.deck) seen.add(c.id);
+      this.save.profile.seenCards = [...seen];
+    }
+  }
+
+  private finishRun() {
+    if (!this.run) return;
+    const p = this.save.profile;
+    const sc = score(this.run);
+    p.bestScore = Math.max(p.bestScore, sc);
+    p.bestAct = Math.max(p.bestAct, this.run.act);
+    if (this.run.screen === "victoire") p.wins++;
+    audio.play(this.run.screen === "victoire" ? "victory" : "defeat");
+  }
+
+  abandon() {
+    if (!this.run) return;
+    this.run.screen = "defaite";
+    this.finishRun();
+    this.persist();
+    this.render();
+  }
+
+  endRunToTitle() {
+    this.run = null;
+    this.persist();
+    this.toTitle();
+  }
+
+  render() {
+    clear(this.layer);
+    clear(this.overlay);
+    this.combat = null;
+    if (this.onTitle || !this.run) {
+      this.setBackground("fond_titre", "title");
+      this.layer.append(renderTitle(this));
+      return;
+    }
+    const run = this.run;
+    audio.setAct(run.act);
+    switch (run.screen) {
+      case "map":
+        this.setBackground("fond_carte", "map");
+        this.layer.append(renderMap(this));
+        break;
+      case "combat":
+        this.setBackground(ACT_BG[run.act] ?? "fond_dunes", "combat");
+        this.combat = new CombatView(this);
+        this.layer.append(this.combat.el);
+        break;
+      default:
+        this.layer.append(renderScreen(this));
+    }
+  }
+
+  // ───────────── Overlays partagés ─────────────
+
+  toast(msg: string) {
+    const t = h("div", { class: "toast" }, msg);
+    this.overlay.append(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  modal(title: string, body: HTMLElement, onClose?: () => void): HTMLElement {
+    const close = () => {
+      m.remove();
+      onClose?.();
+    };
+    const m = h(
+      "div",
+      { class: "modal", onclick: (e: Event) => e.target === m && close() },
+      h("div", { class: "modal-box" }, h("div", { class: "modal-head" }, h("h2", {}, title), h("button", { class: "btn-x", "aria-label": "Fermer", onclick: close }, "✕")), body),
+    );
+    this.overlay.append(m);
+    return m;
+  }
+
+  showDeck(title = "Ton deck", onPick?: (uid: number) => void, filter?: (uid: number) => boolean) {
+    if (!this.run) return;
+    const order = { attaque: 0, sort: 1, pouvoir: 2, fardeau: 3 } as const;
+    const cards = [...this.run.deck].sort((a, b) => {
+      const da = cardDef(a.id), db = cardDef(b.id);
+      return order[da.type] - order[db.type] || (da.prism ?? "").localeCompare(db.prism ?? "") || da.name.localeCompare(db.name);
+    });
+    const grid = h("div", { class: "deck-grid" });
+    let m: HTMLElement | null = null;
+    for (const c of cards) {
+      const ok = !filter || filter(c.uid);
+      const el = cardEl(c, { playable: ok, small: true });
+      if (onPick && ok)
+        el.addEventListener("click", () => {
+          audio.play("click");
+          m?.remove();
+          onPick(c.uid);
+        });
+      grid.append(el);
+    }
+    m = this.modal(`${title} (${this.run.deck.length})`, grid);
+  }
+
+  showRelic(id: string) {
+    const r = relicDef(id);
+    const url = artUrl(r.art);
+    this.modal(r.name, h("div", { class: "relic-detail" }, h("div", { class: "relic-big", style: url ? `background-image:url(${url})` : "" }), h("p", {}, r.text)));
+  }
+}
