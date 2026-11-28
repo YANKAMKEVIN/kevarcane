@@ -1,7 +1,7 @@
 // Capture une fois chaque type d'écran pendant une partie jouée par le bot : node scripts/tour.cjs <dossier> [seed]
 const { chromium } = require("playwright");
 const out = process.argv[2] || "shots";
-const seed = process.argv[3] || "15838";
+const seed = process.argv[3] || "293003";
 (async () => {
   const b = await chromium.launch(process.env.CI ? {} : { executablePath: "/opt/pw-browsers/chromium" });
   const p = await b.newPage({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1 });

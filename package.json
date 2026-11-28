@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "simulate": "tsx scripts/simulate.ts 60",
+    "bot": "tsx scripts/bot-ci.ts 200",
+    "equilibrage": "tsx scripts/equilibrage.ts 1000 2 --out equilibrage.json",
     "assets": "node scripts/assets.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
@@ -20,6 +22,7 @@
     "@types/node": "^26.6.11",
     "eslint": "^9.39.5",
     "sharp": "^0.35.5",
+    "tsx": "^4.23.15",
     "typescript": "5.6",
     "typescript-eslint": "^8.74.0",
     "vite": "5.4",

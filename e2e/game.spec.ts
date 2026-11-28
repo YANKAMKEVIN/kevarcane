@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const WIN_SEED = 15838;
+const WIN_SEED = 293003;
 
 function watchErrors(page: Page) {
   const errors: string[] = [];

@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { botChoose, playFullRun } from "../src/bot/bot";
+import { checkInvariants } from "../src/bot/invariants";
 import { dispatch, isOver, newRun } from "../src/engine/run";
 import type { RunState } from "../src/engine/types";
 
 function invariants(run: RunState) {
-  expect(run.hp).toBeLessThanOrEqual(run.maxHp);
-  expect(run.gold).toBeGreaterThanOrEqual(0);
-  const uids = run.deck.map((c) => c.uid);
-  expect(new Set(uids).size).toBe(uids.length);
-  const c = run.combat;
-  if (c) {
-    expect(c.player.energy).toBeGreaterThanOrEqual(0);
-    expect(c.player.hp).toBeLessThanOrEqual(c.player.maxHp);
-    expect(c.hand.length).toBeLessThanOrEqual(10);
-    for (const e of c.enemies) expect(e.hp).toBeLessThanOrEqual(e.maxHp);
-    const all = [...c.draw, ...c.hand, ...c.discard, ...c.exhausted].map((x) => x.uid);
-    expect(new Set(all).size).toBe(all.length);
-  }
+  expect(() => checkInvariants(run)).not.toThrow();
 }
 
 describe("bot : parcours complets", () => {
@@ -25,6 +14,11 @@ describe("bot : parcours complets", () => {
       const r = playFullRun(newRun(s * 1009), 20000, invariants);
       expect(r.result).not.toBe("bloque");
     }
+  }, 120_000);
+  it("gagne une part nette des voyages (seuil de non-régression, mesuré à 80 %)", () => {
+    let wins = 0;
+    for (let s = 1; s <= 40; s++) if (playFullRun(newRun(s * 1009)).result === "victoire") wins++;
+    expect(wins / 40).toBeGreaterThanOrEqual(0.6);
   }, 120_000);
   it("est déterministe", () => {
     const a = playFullRun(newRun(4242));
@@ -41,4 +35,4 @@ describe("bot : parcours complets", () => {
 });
 
 // graine sur laquelle le bot gagne (vérifiée par scripts/simulate.ts)
-export const WIN_SEED = 15838;
+export const WIN_SEED = 293003;

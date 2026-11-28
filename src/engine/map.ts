@@ -57,7 +57,6 @@ export function generateMap(rng: RngState): MapState {
 }
 
 function assignTypes(rng: RngState, nodes: MapNode[]) {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
   const parents = new Map<number, MapNode[]>();
   for (const n of nodes) for (const id of n.next) parents.set(id, [...(parents.get(id) ?? []), n]);
   const ordered = [...nodes].sort((a, b) => a.row - b.row || a.col - b.col);
@@ -81,7 +80,6 @@ function assignTypes(rng: RngState, nodes: MapNode[]) {
       n.type = weighted(rng, filtered);
     }
   }
-  void byId;
 }
 
 export function startNodes(map: MapState): MapNode[] {

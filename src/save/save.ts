@@ -1,4 +1,7 @@
 import type { RunState } from "../engine/types";
+import { validate } from "./validate";
+
+export { validate } from "./validate";
 
 /**
  * Sauvegarde versionnée et robuste :
@@ -83,30 +86,6 @@ export function migrate(v: number, data: Record<string, unknown>): Record<string
   return cur;
 }
 
-function isObj(x: unknown): x is Record<string, unknown> {
-  return typeof x === "object" && x !== null && !Array.isArray(x);
-}
-
-export function validate(d: unknown): d is SaveData {
-  if (!isObj(d) || !isObj(d.profile) || !isObj(d.settings)) return false;
-  const p = d.profile;
-  if (typeof p.runs !== "number" || typeof p.bestScore !== "number" || !Array.isArray(p.seenCards)) return false;
-  if (d.run === null) return true;
-  const r = d.run;
-  if (!isObj(r)) return false;
-  return (
-    typeof r.seed === "number" &&
-    typeof r.hp === "number" &&
-    typeof r.maxHp === "number" &&
-    Array.isArray(r.deck) &&
-    Array.isArray(r.relics) &&
-    isObj(r.map) &&
-    Array.isArray((r.map as Record<string, unknown>).nodes) &&
-    typeof r.screen === "string" &&
-    isObj(r.rng)
-  );
-}
-
 export function serialize(data: SaveData, now = Date.now()): string {
   const body = JSON.stringify(data);
   return JSON.stringify({ v: SAVE_VERSION, savedAt: now, sum: checksum(body), data: body });
@@ -115,12 +94,13 @@ export function serialize(data: SaveData, now = Date.now()): string {
 export function deserialize(raw: string | null): SaveData | null {
   if (!raw) return null;
   try {
-    const env = JSON.parse(raw) as { v?: unknown; sum?: unknown; data?: unknown };
-    if (typeof env.v !== "number" || typeof env.data !== "string") return null;
+    const env = JSON.parse(raw) as { v?: unknown; sum?: unknown; data?: unknown } | null;
+    if (!env || !Number.isInteger(env.v) || typeof env.v !== "number" || env.v < 1 || typeof env.data !== "string") return null;
     if (env.v > SAVE_VERSION) return null;
     if (env.sum !== checksum(env.data)) return null;
-    const parsed = JSON.parse(env.data) as Record<string, unknown>;
-    const migrated = migrate(env.v, parsed);
+    const parsed = JSON.parse(env.data) as unknown;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+    const migrated = migrate(env.v, parsed as Record<string, unknown>);
     return validate(migrated) ? migrated : null;
   } catch {
     return null;
@@ -159,6 +139,23 @@ export class SaveStore {
     } catch {
       return null;
     }
+  }
+}
+
+/**
+ * Stockage du navigateur si utilisable (navigation privée, quota, cookies
+ * bloqués : on retombe sur la mémoire, la partie reste jouable).
+ */
+export function pickStorage(get: () => KV | undefined | null): { kv: KV; persistent: boolean } {
+  try {
+    const ls = get();
+    if (!ls) throw new Error("absent");
+    const k = "__kev_test";
+    ls.setItem(k, "1");
+    ls.removeItem(k);
+    return { kv: ls, persistent: true };
+  } catch {
+    return { kv: new MemoryKV(), persistent: false };
   }
 }
 
