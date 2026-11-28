@@ -58,10 +58,6 @@ export function startCombat(run: RunState, kind: CombatState["kind"], enemyIds: 
   run.screen = "combat";
   for (const id of enemyIds) c.enemies.push(spawnEnemy(run, c, id));
   const ev: GameEvent[] = [];
-  if (has(run, "coquillage")) {
-    c.player.block += 8;
-    ev.push({ e: "relic", id: "coquillage" }, { e: "block", target: "player", amount: 8 });
-  }
   if (has(run, "braise")) {
     ev.push({ e: "relic", id: "braise" });
     for (const e of liveEnemies(c)) applyStatus(e.st, "burn", 2, e.uid, ev);
@@ -190,6 +186,11 @@ function startPlayerTurn(run: RunState, ev: GameEvent[]) {
   run.stats.turns++;
   ev.push({ e: "turn", who: "player", turn: c.turn });
   p.block = 0;
+  // Coquillage : accordé après la remise à zéro du bouclier (sinon il était perdu).
+  if (c.turn === 1 && has(run, "coquillage")) {
+    p.block += 8;
+    ev.push({ e: "relic", id: "coquillage" }, { e: "block", target: "player", amount: 8 });
+  }
   if (p.st.burn > 0) {
     hurtPlayer(run, p.st.burn, ev, null, true);
     p.st.burn--;
