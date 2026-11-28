@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { botChoose, playFullRun } from "../src/bot/bot";
+import { checkInvariants } from "../src/bot/invariants";
 import { dispatch, isOver, newRun } from "../src/engine/run";
 import type { RunState } from "../src/engine/types";
 
 function invariants(run: RunState) {
-  expect(run.hp).toBeLessThanOrEqual(run.maxHp);
-  expect(run.gold).toBeGreaterThanOrEqual(0);
-  const uids = run.deck.map((c) => c.uid);
-  expect(new Set(uids).size).toBe(uids.length);
-  const c = run.combat;
-  if (c) {
-    expect(c.player.energy).toBeGreaterThanOrEqual(0);
-    expect(c.player.hp).toBeLessThanOrEqual(c.player.maxHp);
-    expect(c.hand.length).toBeLessThanOrEqual(10);
-    for (const e of c.enemies) expect(e.hp).toBeLessThanOrEqual(e.maxHp);
-    const all = [...c.draw, ...c.hand, ...c.discard, ...c.exhausted].map((x) => x.uid);
-    expect(new Set(all).size).toBe(all.length);
-  }
+  expect(() => checkInvariants(run)).not.toThrow();
 }
 
 describe("bot : parcours complets", () => {

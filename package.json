@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "simulate": "tsx scripts/simulate.ts 60",
+    "bot": "tsx scripts/bot-ci.ts 40",
     "assets": "node scripts/assets.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },

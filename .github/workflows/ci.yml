@@ -34,6 +34,27 @@ jobs:
           name: kevarcane-dist
           path: dist
 
+  bot:
+    name: Bot (voyages complets headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 40 voyages complets, aucun plantage, taux de victoire suivi
+        run: npx tsx scripts/bot-ci.ts 40
+        env:
+          BOT_MIN_WIN_RATE: "0.05"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-report
+          path: bot-report.json
+
   e2e:
     name: Parcours navigateur (mobile + ordinateur)
     runs-on: ubuntu-latest
@@ -60,7 +81,7 @@ jobs:
   pages:
     name: Publication GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [qualite, e2e]
+    needs: [qualite, bot, e2e]
     runs-on: ubuntu-latest
     permissions:
       pages: write
