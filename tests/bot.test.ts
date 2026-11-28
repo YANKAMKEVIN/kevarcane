@@ -15,6 +15,11 @@ describe("bot : parcours complets", () => {
       expect(r.result).not.toBe("bloque");
     }
   }, 120_000);
+  it("gagne une part nette des voyages (seuil de non-régression, mesuré à 80 %)", () => {
+    let wins = 0;
+    for (let s = 1; s <= 40; s++) if (playFullRun(newRun(s * 1009)).result === "victoire") wins++;
+    expect(wins / 40).toBeGreaterThanOrEqual(0.6);
+  }, 120_000);
   it("est déterministe", () => {
     const a = playFullRun(newRun(4242));
     const b = playFullRun(newRun(4242));

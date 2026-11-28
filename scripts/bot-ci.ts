@@ -6,8 +6,10 @@ import { playFullRun } from "../src/bot/bot";
 import { checkInvariants } from "../src/bot/invariants";
 import { newRun } from "../src/engine/run";
 
-const N = Number(process.argv[2] ?? 40);
+const N = Number(process.argv[2] ?? 200);
 const MIN_WIN_RATE = Number(process.env.BOT_MIN_WIN_RATE ?? 0);
+// garde-fou de vitesse : la recherche du bot ne doit pas ralentir la CI
+const MAX_SECONDS = Number(process.env.BOT_MAX_SECONDS ?? Infinity);
 const t0 = Date.now();
 const res = { victoire: 0, defaite: 0, bloque: 0, crash: 0 };
 const acts = [0, 0, 0];
@@ -38,9 +40,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     [
       `### Bot : ${N} voyages complets`,
       "",
-      "| Victoires | Défaites | Bloqués | Plantages | Taux de victoire | Actes atteints (1/2/3) | Fusions moy. |",
-      "|---|---|---|---|---|---|---|",
-      `| ${res.victoire} | ${res.defaite} | ${res.bloque} | ${res.crash} | ${(winRate * 100).toFixed(1)} % | ${acts.join(" / ")} | ${(fusions / N).toFixed(1)} |`,
+      "| Victoires | Défaites | Bloqués | Plantages | Taux de victoire | Actes atteints (1/2/3) | Fusions moy. | Durée |",
+      "|---|---|---|---|---|---|---|---|",
+      `| ${res.victoire} | ${res.defaite} | ${res.bloque} | ${res.crash} | ${(winRate * 100).toFixed(1)} % | ${acts.join(" / ")} | ${(fusions / N).toFixed(1)} | ${report.seconds.toFixed(1)} s |`,
       "",
       ...failures.map((f) => `- ${f}`),
       "",
@@ -53,5 +55,9 @@ if (failures.length) {
 }
 if (winRate < MIN_WIN_RATE) {
   console.error(`Taux de victoire ${winRate} < ${MIN_WIN_RATE}`);
+  process.exit(1);
+}
+if (report.seconds > MAX_SECONDS) {
+  console.error(`Bot trop lent : ${report.seconds} s > ${MAX_SECONDS} s`);
   process.exit(1);
 }

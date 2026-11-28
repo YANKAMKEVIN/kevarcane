@@ -45,10 +45,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: 40 voyages complets, aucun plantage, taux de victoire suivi
-        run: npx tsx scripts/bot-ci.ts 40
+      - name: 200 voyages complets, aucun plantage, taux de victoire et durée surveillés
+        run: npx tsx scripts/bot-ci.ts 200
         env:
-          BOT_MIN_WIN_RATE: "0.05"
+          # mesuré : 81 % en local (graines i × 7919) ; marge d’environ 10 points pour les retouches d'équilibrage
+          BOT_MIN_WIN_RATE: "0.70"
+          BOT_MAX_SECONDS: "180"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
