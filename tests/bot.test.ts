@@ -41,4 +41,4 @@ describe("bot : parcours complets", () => {
 });
 
 // graine sur laquelle le bot gagne (vérifiée par scripts/simulate.ts)
-export const WIN_SEED = 15838;
+export const WIN_SEED = 293003;

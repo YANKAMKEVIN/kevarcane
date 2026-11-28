@@ -126,6 +126,7 @@ export function applyRunEffects(run: RunState, effects: RunEffect[]): GameEvent[
         break;
       }
       case "fight": {
+        run.event = null; // l'événement est terminé : on enchaîne sur le combat
         const enc = ENCOUNTERS[run.act];
         ev = ev.concat(startCombat(run, fx.kind, pick(run.rng, fx.kind === "elite" ? enc.elite : enc.normal)));
         break;

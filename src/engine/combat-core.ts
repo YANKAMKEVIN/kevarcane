@@ -75,7 +75,9 @@ function phaseCheck(e: EnemyState, ev: GameEvent[]) {
   const d = enemyDef(e.id);
   if (!e.dead && d.phase2 && e.phase === 1 && e.hp < e.maxHp * d.phase2.below) {
     e.phase = 2;
-    e.turn = 0;
+    // -1 : l'ennemi termine le coup déjà annoncé, puis son compteur repasse à 0
+    // et la phase 2 commence par le premier coup de son cycle.
+    e.turn = -1;
     ev.push({ e: "phase2", uid: e.uid, line: d.phase2.line });
   }
 }
@@ -135,6 +137,11 @@ export function hurtPlayer(run: RunState, amount: number, ev: GameEvent[], attac
       ev.push({ e: "outcome", result: "lose" });
     }
   }
+}
+
+/** Givre sur le joueur : ses cartes infligent 25 % de dégâts en moins. */
+export function playerDamage(run: RunState, base: number): number {
+  return cb(run).player.st.frost > 0 ? Math.floor(base * 0.75) : base;
 }
 
 export function gainBlock(run: RunState, n: number, ev: GameEvent[]) {

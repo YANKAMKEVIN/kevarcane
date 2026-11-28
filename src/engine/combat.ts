@@ -13,6 +13,7 @@ import {
   hurtEnemyRaw,
   hurtPlayer,
   liveEnemies,
+  playerDamage,
   zeroSt,
 } from "./combat-core";
 import { chooseMove, enemyAct, spawnEnemy } from "./enemy-ai";
@@ -88,6 +89,7 @@ function resolveEffects(run: RunState, effects: Effect[], target: EnemyState | n
       case "dmg": {
         let base = fx.n + (fx.perChain ?? 0) * chainN + c.player.st.strength;
         if (isAttack && c.attacksThisTurn === 0 && has(run, "dague")) base += 4;
+        base = playerDamage(run, base);
         const hits = fx.hits ?? 1;
         for (let h = 0; h < hits; h++) {
           if (fx.all) for (const e of liveEnemies(c)) hurtEnemy(run, e, base, ev, true);
@@ -131,13 +133,13 @@ function resolveEffects(run: RunState, effects: Effect[], target: EnemyState | n
         break;
       case "detonate":
         if (target && !target.dead) {
-          const dmg = fx.mult * target.st.burn;
+          const dmg = playerDamage(run, fx.mult * target.st.burn);
           target.st.burn = 0;
           hurtEnemy(run, target, dmg, ev, true);
         }
         break;
       case "rainbow":
-        if (target && !target.dead) hurtEnemy(run, target, fx.n * c.prismsThisTurn.length + c.player.st.strength, ev, true);
+        if (target && !target.dead) hurtEnemy(run, target, playerDamage(run, fx.n * c.prismsThisTurn.length + c.player.st.strength), ev, true);
         break;
       case "ifChain":
         if (chainN >= fx.min) resolveEffects(run, fx.then, target, ev, isAttack);
@@ -211,8 +213,11 @@ export function endTurn(run: RunState): GameEvent[] {
   c.discard.push(...c.hand);
   c.hand = [];
   if (p.powers.abysses) gainBlock(run, p.powers.abysses, ev);
-  if (p.st.frost > 0) p.st.frost--;
-  if (p.st.fragile > 0) p.st.fragile--;
+  // Les malus du joueur s'usent à la fin du tour ennemi, et seulement ceux
+  // déjà présents avant : un Givre ou une Fragilité infligé ce tour-ci
+  // s'applique bien au tour suivant (sinon « Fragilité 1 » ne servait à rien).
+  const hadFrost = p.st.frost > 0;
+  const hadFragile = p.st.fragile > 0;
   ev.push({ e: "turn", who: "enemy", turn: c.turn });
   for (const e of [...liveEnemies(c)]) {
     if (c.outcome) break;
@@ -231,6 +236,8 @@ export function endTurn(run: RunState): GameEvent[] {
     e.turn++;
   }
   if (c.outcome) return ev;
+  if (hadFrost && p.st.frost > 0) p.st.frost--;
+  if (hadFragile && p.st.fragile > 0) p.st.fragile--;
   for (const e of liveEnemies(c)) {
     if (e.lastMove === e.moveId || e.turn > 0) e.moveId = chooseMove(run, e);
   }
