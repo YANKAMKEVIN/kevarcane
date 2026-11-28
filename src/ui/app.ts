@@ -54,7 +54,8 @@ export class App {
     window.addEventListener("resize", fit);
     window.addEventListener("orientationchange", fit);
     this.fit();
-    if (loaded.source === "backup") this.toast("Sauvegarde restaurée depuis la copie de secours.");
+    // différé : le premier render() vide la couche d'overlay
+    if (loaded.source === "backup") queueMicrotask(() => this.toast("Sauvegarde restaurée depuis la copie de secours."));
     document.addEventListener("pointerdown", () => audio.unlock(), { once: true });
     // expose pour les tests de bout en bout
     (window as unknown as { __kev: App }).__kev = this;

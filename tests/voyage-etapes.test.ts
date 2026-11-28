@@ -8,7 +8,10 @@ import type { RunState } from "../src/engine/types";
 
 function win(run: RunState) {
   const c = run.combat!;
-  for (const e of c.enemies) (e.hp = 1), (e.block = 0);
+  for (const e of c.enemies) {
+    e.hp = 1;
+    e.block = 0;
+  }
   c.hand = [mkCard(run, "souffle")];
   c.player.energy = 5;
   dispatch(run, { t: "play", uid: c.hand[0]!.uid });
