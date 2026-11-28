@@ -8,6 +8,19 @@ interface P {
   r: number; g: number; b: number;
   kind: 0 | 1 | 2; // 0 = étincelle, 1 = anneau, 2 = éclat de verre
   rot: number; vr: number;
+  /** Couleur CSS mise en cache au lancement (aucune chaîne créée par image). */
+  css: string;
+}
+
+const CSS_CACHE = new Map<string, string>();
+function cssColor(c: [number, number, number]): string {
+  const k = `${c[0]},${c[1]},${c[2]}`;
+  let v = CSS_CACHE.get(k);
+  if (!v) {
+    v = `rgb(${k})`;
+    CSS_CACHE.set(k, v);
+  }
+  return v;
 }
 
 const CAP = 900;
@@ -26,9 +39,23 @@ export class Particles {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D indisponible");
     this.ctx = ctx;
-    for (let i = 0; i < CAP; i++) this.pool.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1, r: 255, g: 255, b: 255, kind: 0, rot: 0, vr: 0 });
+    for (let i = 0; i < CAP; i++) this.pool.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1, r: 255, g: 255, b: 255, kind: 0, rot: 0, vr: 0, css: "#fff" });
     this.resize();
-    window.addEventListener("resize", () => this.resize());
+    // Onglet caché : on coupe la boucle d'animation et on oublie les particules.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) return;
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.live = 0;
+      this.clear();
+    });
+  }
+
+  private clear() {
+    this.ctx.save();
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.restore();
   }
 
   resize() {
@@ -60,6 +87,7 @@ export class Particles {
       p.max = p.life = 0.5 + Math.random() * 0.7;
       p.size = kind === 2 ? 4 + Math.random() * 7 : 1.5 + Math.random() * 3.5;
       [p.r, p.g, p.b] = color;
+      p.css = cssColor(color);
       p.kind = kind; p.rot = Math.random() * 6; p.vr = (Math.random() - 0.5) * 0.4;
     }
     this.start();
@@ -72,12 +100,13 @@ export class Particles {
     p.max = p.life = 0.7;
     p.size = size;
     [p.r, p.g, p.b] = color;
+    p.css = cssColor(color);
     p.kind = 1;
     this.start();
   }
 
   private start() {
-    if (this.raf) return;
+    if (this.raf || document.hidden) return;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -90,11 +119,7 @@ export class Particles {
       if (++this.slowFrames > 10) { this.budget = Math.max(150, this.budget * 0.7); this.slowFrames = 0; }
     } else this.slowFrames = Math.max(0, this.slowFrames - 1);
     const ctx = this.ctx;
-    const w = this.canvas.width, hgt = this.canvas.height;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, w, hgt);
-    ctx.restore();
+    this.clear();
     ctx.globalCompositeOperation = "lighter";
     let i = 0;
     while (i < this.live) {
@@ -111,7 +136,8 @@ export class Particles {
       const k = p.life / p.max;
       if (p.kind === 1) {
         const rad = p.size * (1 - k) + 10;
-        ctx.strokeStyle = `rgba(${p.r},${p.g},${p.b},${k})`;
+        ctx.globalAlpha = k;
+        ctx.strokeStyle = p.css;
         ctx.lineWidth = 10 * k + 1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
@@ -121,7 +147,8 @@ export class Particles {
         p.vx *= 0.985; p.vy *= 0.985;
         p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
         p.rot += p.vr;
-        ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${k})`;
+        ctx.globalAlpha = k;
+        ctx.fillStyle = p.css;
         if (p.kind === 2) {
           ctx.save();
           ctx.translate(p.x, p.y);
@@ -141,6 +168,7 @@ export class Particles {
       }
       i++;
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     if (this.live > 0) this.raf = requestAnimationFrame(this.frame);
     else this.raf = 0;

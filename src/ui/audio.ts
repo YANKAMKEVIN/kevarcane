@@ -9,6 +9,18 @@ class Audio {
   musicVol = 0.5;
   private musicTimer: number | null = null;
   private act = 1;
+  /** Tampons de bruit réutilisés (un par durée) : pas d'allocation à chaque son. */
+  private noiseBufs = new Map<number, AudioBuffer>();
+
+  constructor() {
+    // Onglet caché : on suspend le contexte audio (musique et sons), reprise au retour.
+    if (typeof document !== "undefined")
+      document.addEventListener("visibilitychange", () => {
+        if (!this.ctx) return;
+        if (document.hidden) void this.ctx.suspend();
+        else void this.ctx.resume();
+      });
+  }
 
   private ensure(): AudioContext | null {
     if (this.ctx) return this.ctx;
@@ -55,10 +67,14 @@ class Audio {
     const c = this.ensure();
     if (!c || !this.master || this.sfxVol <= 0) return;
     const t = c.currentTime + when;
-    const len = Math.floor(c.sampleRate * dur);
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    let buf = this.noiseBufs.get(dur);
+    if (!buf) {
+      const len = Math.floor(c.sampleRate * dur);
+      buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      this.noiseBufs.set(dur, buf);
+    }
     const src = c.createBufferSource();
     src.buffer = buf;
     const f = c.createBiquadFilter();
@@ -106,7 +122,7 @@ class Audio {
     };
     let step = 0;
     const tick = () => {
-      if (!this.ctx || !this.musicGain || this.musicVol <= 0) return;
+      if (!this.ctx || !this.musicGain || this.musicVol <= 0 || this.ctx.state !== "running") return;
       const sc = scales[this.act] ?? scales[1]!;
       const t = this.ctx.currentTime;
       const f = sc[(step * 3 + (step >> 2)) % sc.length]!;

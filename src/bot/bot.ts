@@ -1,7 +1,7 @@
 import { cardDef } from "../data/cards";
 import { effCost } from "../engine/cards";
 import { intentDamage, liveEnemies } from "../engine/combat";
-import { nodeById, reachable } from "../engine/map";
+import { reachable } from "../engine/map";
 import { dispatch, isOver, legalActions } from "../engine/run";
 import type { Action, RunState } from "../engine/types";
 
@@ -191,7 +191,6 @@ export function playFullRun(run: RunState, maxSteps = 20000, onStep?: (r: RunSta
     onStep?.(run);
     steps++;
   }
-  void nodeById;
   return {
     result: run.screen === "victoire" ? "victoire" : run.screen === "defaite" ? "defaite" : "bloque",
     act: run.act,
