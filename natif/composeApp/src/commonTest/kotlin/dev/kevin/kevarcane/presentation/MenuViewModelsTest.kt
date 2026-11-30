@@ -41,7 +41,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `sans graine imposee, la graine est tiree au hasard`() =
+    fun `sans graine imposee - la graine est tiree au hasard`() =
         withMain {
             title(AppConfig()).onEvent(TitleEvent.NewRun)
             assertEquals(
@@ -71,7 +71,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `continuer, regles et reglages ouvrent leur ecran`() =
+    fun `continuer - regles et reglages ouvrent leur ecran`() =
         withMain {
             val vm = title()
             vm.onEvent(TitleEvent.Continue)
@@ -91,7 +91,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `les reglages suivent la sauvegarde, volumes au centieme`() =
+    fun `les reglages suivent la sauvegarde - volumes au centieme`() =
         withMain {
             val vm =
                 SettingsViewModel(

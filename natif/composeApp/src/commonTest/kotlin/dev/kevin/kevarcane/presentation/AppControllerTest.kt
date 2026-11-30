@@ -26,7 +26,7 @@ class AppControllerTest {
     private val controller = AppController(ObserveSaveUseCase(repo), feedback, sounds)
 
     @Test
-    fun `les sons illisibles sont ignores, les autres charges`() =
+    fun `les sons illisibles sont ignores - les autres charges`() =
         runTest {
             controller.loadSounds { path ->
                 if ("musique" in path) error("absent") else path.encodeToByteArray()
@@ -51,7 +51,7 @@ class AppControllerTest {
         }
 
     @Test
-    fun `arriere-plan, toucher et vibrations`() {
+    fun `arriere-plan - toucher et vibrations`() {
         controller.onBackground(true)
         assertTrue(sounds.suspended)
         controller.onBackground(false)

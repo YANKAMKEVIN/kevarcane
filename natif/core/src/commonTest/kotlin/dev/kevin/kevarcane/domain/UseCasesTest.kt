@@ -46,7 +46,7 @@ class UseCasesTest {
     }
 
     @Test
-    fun `une action legale est jouee et enregistree, une illegale est refusee sans rien changer`() {
+    fun `une action legale est jouee et enregistree - une illegale est refusee sans rien changer`() {
         val run = StartRunUseCase(repo)(seed = 3)
         val before = store.read("kevarcane.save")
         val refused = PlayActionUseCase(repo)(run, Action.EndTurn)
@@ -84,7 +84,7 @@ class UseCasesTest {
     }
 
     @Test
-    fun `le bilan compte fusions, cartes vues, meilleur score et victoires`() {
+    fun `le bilan compte fusions - cartes vues - meilleur score et victoires`() {
         val run = StartRunUseCase(repo)(seed = 1)
         val p0 =
             repo.save.value.profile
@@ -102,7 +102,7 @@ class UseCasesTest {
     }
 
     @Test
-    fun `reglages, preferences et sauvegarde en arriere-plan`() {
+    fun `reglages - preferences et sauvegarde en arriere-plan`() {
         assertTrue(UpdateSettingsUseCase(repo)({ it.copy(fastMode = true, music = 0.25) }))
         assertTrue(repo.save.value.settings.fastMode)
         UpdatePrefsUseCase(repo)({ it.copy(haptics = false) })

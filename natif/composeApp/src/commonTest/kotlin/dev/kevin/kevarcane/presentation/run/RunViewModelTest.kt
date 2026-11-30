@@ -135,7 +135,7 @@ class RunViewModelTest {
         }
 
     @Test
-    fun `fenetres, menu, retour systeme et abandon`() =
+    fun `fenetres - menu - retour systeme et abandon`() =
         withMain {
             val vm = vm()
             vm.onEvent(RunEvent.OpenDeck)
@@ -168,7 +168,7 @@ class RunViewModelTest {
         }
 
     @Test
-    fun `en combat, toucher choisit, retoucher joue, et l'energie manque`() =
+    fun `en combat - toucher choisit - retoucher joue - et l'energie manque`() =
         withMain {
             val vm = vm()
             vm.onEvent(RunEvent.Act(Action.Node(firstReachable(vm))))

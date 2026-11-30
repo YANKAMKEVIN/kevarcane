@@ -50,7 +50,7 @@ class EngineInvariantsTest {
     }
 
     @Test
-    fun `meme graine, meme voyage`() {
+    fun `meme graine - meme voyage`() {
         val a = KevarcaneSaveFormat.encodeRun(play(42, maxSteps = 400))
         val b = KevarcaneSaveFormat.encodeRun(play(42, maxSteps = 400))
         assertEquals(a, b)
