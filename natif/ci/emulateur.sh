@@ -25,7 +25,13 @@ echo "== Parcours instrumenté (debug)"
 adb install -r apk/kevarcane-natif-debug.apk
 adb install -r apk/kevarcane-natif-tests.apk
 set +e
-adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+# Un parcours dure deux minutes : au-delà de quinze, il est bloqué (journal et capture pour comprendre).
+timeout 900 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+if [ "${PIPESTATUS[0]}" = 124 ]; then
+  echo "::error::Parcours instrumenté bloqué depuis 15 minutes"
+  adb exec-out screencap -p > "$OUT/bloque.png" || true
+  adb logcat -d | grep -E "Parcours|AndroidRuntime|FATAL" | tail -60 || true
+fi
 set -e
 adb pull "/sdcard/Android/data/$PKG/files/captures" "$OUT/parcours" || true
 adb logcat -d > "$OUT/logcat.txt" || true
