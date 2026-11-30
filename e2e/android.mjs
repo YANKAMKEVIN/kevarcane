@@ -73,14 +73,16 @@ try {
   if (!(await until(page, 'premier combat', () => document.querySelectorAll('.card.in-hand').length === 5, 20000))) throw new Error("le combat n'a pas commencé");
   await calme(page);
 
-  // Une carte touchée deux fois (sélection puis lancement), ou une cible touchée.
+  // Une carte touchée deux fois (sélection puis lancement), ou une cible touchée. On regarde
+  // après chaque toucher où en est la carte (l'émulateur lent peut avaler un toucher).
   const avant = await energie(page);
-  await tapOn(page, '.card.in-hand:not(.off)');
-  await sleep(400);
-  if ((await energie(page)) === avant) {
-    if (await page.evaluate(() => document.querySelectorAll('.enemy').length > 1)) await tapOn(page, '.enemy .enemy-sprite');
-    await sleep(400);
-    if ((await energie(page)) === avant) await tapOn(page, '.card.in-hand.selected, .card.in-hand:not(.off)');
+  for (let essai = 0; essai < 5 && (await energie(page)) === avant; essai++) {
+    const etat = await page.evaluate(() => ({ choisie: !!document.querySelector('.card.in-hand.selected'), cible: !!document.querySelector('.choose-target') && document.querySelectorAll('.enemy:not(.dead)').length > 1 }));
+    if (!etat.choisie) await tapOn(page, '.card.in-hand:not(.off)');
+    else if (etat.cible) await tapOn(page, '.enemy:not(.dead) .enemy-sprite');
+    else await tapOn(page, '.card.in-hand.selected');
+    await sleep(600);
+    await calme(page);
   }
   const joue = await until(page, 'carte jouée au doigt', (e) => document.querySelector('[data-test=energy] span')?.textContent !== e, 6000, avant);
   if (!check(joue, `carte jouée au doigt (énergie ${avant} → ${await energie(page)})`)) await diag('carte au doigt');
