@@ -13,6 +13,7 @@ import { CombatView } from "./screens/combat";
 import { renderMap } from "./screens/map";
 import { renderScreen } from "./screens/misc";
 import { renderTitle } from "./screens/title";
+import { margesDe, zoneSure } from "./zone";
 
 export const STAGE_W = 720;
 export const STAGE_H = 1280;
@@ -22,6 +23,8 @@ export const ACT_NAME: Record<number, string> = { 1: "Les Dunes d'Opale", 2: "La
 
 export class App {
   readonly stage: HTMLElement;
+  /** Porte les marges de l'encoche et de la barre d'accueil (env(safe-area-inset-*)). */
+  readonly zone: HTMLElement;
   readonly bg: HTMLElement;
   readonly layer: HTMLElement;
   readonly overlay: HTMLElement;
@@ -47,7 +50,8 @@ export class App {
     this.overlay = h("div", { class: "overlay" });
     this.stage = h("div", { class: "stage", id: "stage" }, this.bg, this.layer, canvas, this.overlay);
     const backdrop = h("div", { class: "backdrop" });
-    root.append(backdrop, this.stage);
+    this.zone = h("div", { class: "zone-sure", "aria-hidden": "true" });
+    root.append(backdrop, this.zone, this.stage);
     this.fx = new Particles(canvas);
     this.fx.reduced = this.save.settings.reducedMotion;
     document.documentElement.classList.toggle("reduced", this.save.settings.reducedMotion);
@@ -73,8 +77,12 @@ export class App {
   }
 
   fit() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // La scène tient dans la zone sûre (hors encoche et barre d'accueil), centrée dessus.
+    const z = zoneSure(window.innerWidth, window.innerHeight, margesDe(this.zone));
+    const vw = z.largeur;
+    const vh = z.hauteur;
+    this.stage.style.left = `${z.cx}px`;
+    this.stage.style.top = `${z.cy}px`;
     // Les téléphones très hauts utilisent toute la hauteur (scène allongée).
     const hgt = vw / vh < STAGE_W / STAGE_H ? Math.min(1560, Math.round((STAGE_W * vh) / vw)) : STAGE_H;
     this.stage.style.height = `${hgt}px`;
