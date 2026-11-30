@@ -8,3 +8,8 @@ art-src
 bot-report.json
 equilibrage.json
 coverage
+
+# Clés de signature Android : jamais dans le dépôt (secrets GitHub, voir mobile/creer-cle.sh)
+*.keystore
+*.jks
+apk/

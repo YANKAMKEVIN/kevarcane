@@ -15,11 +15,14 @@ class Audio {
   constructor() {
     // Onglet caché : on suspend le contexte audio (musique et sons), reprise au retour.
     if (typeof document !== "undefined")
-      document.addEventListener("visibilitychange", () => {
-        if (!this.ctx) return;
-        if (document.hidden) void this.ctx.suspend();
-        else void this.ctx.resume();
-      });
+      document.addEventListener("visibilitychange", () => this.sleep(document.hidden));
+  }
+
+  /** Coupe (vrai) ou rend (faux) le son : onglet caché, appli Android passée derrière. */
+  sleep(on: boolean) {
+    if (!this.ctx) return;
+    if (on) void this.ctx.suspend();
+    else void this.ctx.resume();
   }
 
   private ensure(): AudioContext | null {

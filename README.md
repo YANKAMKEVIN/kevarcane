@@ -4,6 +4,16 @@ Roguelite de cartes original. Enchaîne les cartes d'un même Prisme pour faire 
 
 **Jouer :** https://yankamkevin.github.io/kevarcane/
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, icône (l’héroïne devant le ciel de l’écran titre) et écran de démarrage tirés des illustrations du jeu. L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevarcane/releases/latest/download/kevarcane.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour : il ferme la fenêtre ouverte (comme Échap ou sa croix), ouvre le menu du voyage en plein voyage (carte, combat, récompenses) et ne quitte l’appli que depuis l’écran titre.
+- Chaque action est enregistrée ; quand l’appli passe derrière, le voyage est enregistré et le son se coupe.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : règles, réglages, carte, carte jouée et fin du tour au doigt, menu, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Développement
 
 ```bash
