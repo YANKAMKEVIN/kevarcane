@@ -30,6 +30,8 @@ button:disabled { cursor: default; }
 @keyframes spin { to { transform: rotate(405deg); } }
 
 .backdrop { position: fixed; inset: -40px; background: var(--night) center/cover; filter: blur(28px) brightness(.45) saturate(1.2); }
+/* Zone sûre (encoche, îlot, barre d'accueil) : lue par App.fit() ; env() vaut 0 sur ordinateur. */
+.zone-sure { position: fixed; inset: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); visibility: hidden; pointer-events: none; }
 .stage { position: absolute; left: 50%; top: 50%; width: 720px; height: 1280px; transform-origin: 50% 50%; overflow: hidden; background: var(--night); box-shadow: 0 0 80px #000a; }
 .bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 25%, #3a2466 0%, #141a3a 55%, #0a0c24 100%) center/cover no-repeat; transition: background-image .4s; }
 .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0d103000 40%, #0d1030cc 78%, #0d1030 100%); pointer-events: none; }
