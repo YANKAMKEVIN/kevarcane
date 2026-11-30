@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Captures de référence de l'interface (images dans e2e/visual.spec.ts-snapshots/).
  * Chaque écran est atteint avec une graine fixe et des animations quasi nulles.
- * Les polices Google sont bloquées (police de repli identique en local et en CI)
+ * Les polices sont embarquées dans le jeu (rendu identique en local et en CI)
  * et le canvas des particules est caché (visual.css) : on compare la mise en page.
  *
  * Évolution visuelle voulue : `npx playwright test visual --update-snapshots`,
@@ -25,7 +25,6 @@ type Kev = {
 const SEED = 31337;
 
 async function start(page: Page) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(`/?anim=0&seed=${SEED}`);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/?anim=0&seed=${SEED}`);
