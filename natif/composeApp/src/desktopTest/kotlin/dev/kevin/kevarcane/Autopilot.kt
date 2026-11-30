@@ -95,7 +95,10 @@ object Autopilot {
                             ?.joinToString()
                             .orEmpty()
                     SemanticsActions.OnClick in n.config && "trop chère" !in d && "injouable" !in d
-                }.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+                }
+                // La carte choisie d'abord : la sélection réordonne la main.
+                .sortedByDescending { it.config.getOrNull(SemanticsProperties.Selected) == true }
+                .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
         // Un toucher sélectionne la carte, le suivant la joue (ou l'on touche ensuite la cible).
         playable.firstOrNull()?.let {
             click(it)
