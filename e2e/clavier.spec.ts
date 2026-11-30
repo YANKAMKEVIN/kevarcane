@@ -206,3 +206,28 @@ test("feu de camp : améliorer une carte au clavier dans la fenêtre du deck", a
   expect((await run(page)).deck.filter((c) => c.up)).toHaveLength(1);
   expect(errors).toEqual([]);
 });
+
+test("fenêtres : Tab et Maj+Tab tournent dans la fenêtre sans sortir vers le jeu derrière", async ({ page }) => {
+  const errors = watchErrors(page);
+  await start(page, 506);
+  await tabTo(page, ".hud [aria-label=Menu]");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".modal[aria-label=Menu]")).toBeVisible();
+  const dedans = () => page.evaluate(() => !!document.activeElement?.closest(".modal"));
+  const vus = new Set<number>();
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dedans(), `Tab n° ${i + 1} sort de la fenêtre`).toBe(true);
+    vus.add(await page.evaluate(() => [...document.querySelectorAll(".modal input, .modal button")].indexOf(document.activeElement!)));
+  }
+  // fermer, deux curseurs, deux cases, deux boutons : tout est atteint
+  expect(vus.size).toBe(7);
+  for (let i = 0; i < 9; i++) {
+    await page.keyboard.press("Shift+Tab");
+    expect(await dedans(), `Maj+Tab n° ${i + 1} sort de la fenêtre`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".modal")).toHaveCount(0);
+  await expect(page.locator(".hud [aria-label=Menu]")).toBeFocused();
+  expect(errors).toEqual([]);
+});

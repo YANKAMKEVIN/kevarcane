@@ -14,6 +14,7 @@ import { pickStorage } from "./save/save";
 import { audio } from "./ui/audio";
 import { openMenu } from "./ui/hud";
 import { initNatif } from "./native/natif";
+import { Manette } from "./ui/manette";
 
 const CRITICAL = ["fond_titre", "logo", "fond_carte", "heroine", "fond_dunes"];
 
@@ -28,6 +29,7 @@ async function boot() {
   if (q.has("anim")) app.animScale = Number(q.get("anim")) || 0;
   if (q.has("seed")) app.fixedSeed = Number(q.get("seed")) >>> 0;
   app.render();
+  new Manette(app);
   // Appli Android : bouton retour (voir src/native/retour.ts) et passage en arrière-plan.
   const fenetre = () => [...app.overlay.querySelectorAll<HTMLElement>(".modal")].pop() ?? null;
   initNatif({
