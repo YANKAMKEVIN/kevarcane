@@ -15,7 +15,8 @@
     "equilibrage": "tsx scripts/equilibrage.ts 1000 2 --out equilibrage.json",
     "assets": "node scripts/assets.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "niveaux": "tsx scripts/niveaux.ts 300"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

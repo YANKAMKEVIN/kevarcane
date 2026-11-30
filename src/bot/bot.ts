@@ -1,6 +1,7 @@
 import { dispatch, isOver, legalActions } from "../engine/run";
 import type { Action, RunState } from "../engine/types";
-import { planKey, searchTurn } from "./search";
+import { BOT_LEVELS, type BotLevel } from "./profiles";
+import { planKey, searchTurn, STRONG, type SearchOptions } from "./search";
 import { chooseOther } from "./strategy";
 
 /**
@@ -13,6 +14,13 @@ import { chooseOther } from "./strategy";
 export { evalPosition } from "./evaluate";
 
 let cached: { plan: Action[]; keys: string[] } | null = null;
+let level: SearchOptions = BOT_LEVELS.fort;
+
+/** Change le niveau de jeu en combat (par défaut : « fort »). */
+export function setBotLevel(name: BotLevel): void {
+  level = BOT_LEVELS[name];
+  cached = null;
+}
 
 function chooseCombat(run: RunState, legal: Action[]): Action {
   if (!legal.some((a) => a.t === "play")) return { t: "endTurn" };
@@ -21,9 +29,10 @@ function chooseCombat(run: RunState, legal: Action[]): Action {
     cached.keys.shift();
     const a = cached.plan.shift();
     if (!a) cached = null;
-    return a ?? { t: "endTurn" };
+    // plan du tour entier épuisé : fin du tour ; plan partiel (niveaux plus faibles) : on cherche la suite
+    if (a || level.depth >= STRONG.depth) return a ?? { t: "endTurn" };
   }
-  const { plan, keys } = searchTurn(run);
+  const { plan, keys } = searchTurn(run, level);
   cached = null;
   if (!plan.length) return { t: "endTurn" };
   const first = plan.shift()!;
