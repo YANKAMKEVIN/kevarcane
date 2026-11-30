@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titre -->
+    <string name="app_name">Kevarcane</string>
+    <string name="title_tagline">Rallume le Phare-Monde. Fais résonner les Prismes.</string>
+    <string name="title_continue">Continuer le voyage</string>
+    <string name="title_new_run">Nouveau voyage</string>
+    <string name="title_how_to">Comment jouer</string>
+    <string name="title_settings">Réglages</string>
+    <string name="title_runs">Voyages : %1$d</string>
+    <string name="title_wins">Victoires : %1$d</string>
+    <string name="title_best">Meilleur score : %1$d</string>
+    <string name="title_version">v%1$s</string>
+    <string name="replace_title">Nouveau voyage</string>
+    <string name="replace_text">Un voyage est en cours. Le remplacer ?</string>
+    <string name="replace_confirm">Nouveau voyage</string>
+    <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
+    <string name="back">Retour</string>
+    <string name="restored">Sauvegarde restaurée depuis la copie de secours.</string>
+
+    <!-- Comment jouer -->
+    <string name="howto_title">Comment jouer</string>
+    <string name="howto_run_title">Le voyage</string>
+    <string name="howto_run">Traverse trois contrées sur la carte. Chaque étape est un combat, un marchand, un feu de camp, un événement ou un trésor. Au sommet t’attend le gardien de la contrée.</string>
+    <string name="howto_combat_title">Les combats</string>
+    <string name="howto_combat">Tu as 3 énergies par tour. Joue tes cartes en les faisant glisser vers le haut (ou touche une carte puis sa cible). Les intentions au-dessus des ennemis annoncent leur prochain coup.</string>
+    <string name="howto_resonance_title">La Résonance</string>
+    <string name="howto_resonance">Enchaîne des cartes du même Prisme pour faire monter la Résonance. Beaucoup de cartes deviennent plus fortes avec elle. Les cartes Éclat (or) ajoutent de la Résonance sans briser la chaîne.</string>
+    <string name="howto_fusion_title">Les Fusions</string>
+    <string name="howto_fusion">Quand ta Résonance atteint 3, change de Prisme pour déclencher une Fusion :</string>
+    <string name="howto_fusion_vapeur">Braise et Marée : Vapeur, des dégâts à tous les ennemis.</string>
+    <string name="howto_fusion_incendie">Braise et Sève : Incendie, une Brûlure massive.</string>
+    <string name="howto_fusion_floraison">Marée et Sève : Floraison, du soin et du Bouclier.</string>
+    <string name="howto_touch_title">Au doigt</string>
+    <string name="howto_touch">Touche une carte pour la voir en grand, touche-la encore pour la jouer. Avec plusieurs ennemis, touche ensuite ta cible. Le bouton Retour ouvre le menu.</string>
+    <string name="howto_status_title">Les statuts</string>
+    <string name="howto_status">Brûlure : perd des PV au début de son tour. Givre : inflige 25 % de dégâts en moins. Fragilité : subit 50 % de dégâts en plus. Épines : renvoie des dégâts aux attaquants.</string>
+
+    <!-- Réglages et menu -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_sfx">Effets sonores</string>
+    <string name="settings_music">Musique</string>
+    <string name="settings_fast">Animations rapides</string>
+    <string name="settings_reduced">Réduire les effets visuels</string>
+    <string name="settings_haptics">Vibrations</string>
+    <string name="state_on">activé</string>
+    <string name="state_off">désactivé</string>
+    <string name="percent">%1$d pour cent</string>
+    <string name="menu_title">Menu</string>
+    <string name="menu_resume">Reprendre</string>
+    <string name="menu_to_title">Écran titre</string>
+    <string name="menu_abandon">Abandonner le voyage</string>
+    <string name="menu_abandon_confirm">Vraiment abandonner ?</string>
+
+    <!-- Bandeau du voyage -->
+    <string name="hud_hp">Points de vie : %1$d sur %2$d</string>
+    <string name="hud_gold">Or : %1$d</string>
+    <string name="hud_act">Acte %1$d</string>
+    <string name="hud_menu">Menu</string>
+    <plurals name="hud_deck">
+        <item quantity="one">Voir le deck, %1$d carte</item>
+        <item quantity="other">Voir le deck, %1$d cartes</item>
+    </plurals>
+    <string name="act_1">Les Dunes d’Opale</string>
+    <string name="act_2">La Sylve de Verre</string>
+    <string name="act_3">La Citadelle d’Éclipse</string>
+
+    <!-- Carte du voyage -->
+    <string name="node_combat">Combat</string>
+    <string name="node_elite">Élite</string>
+    <string name="node_feu">Feu de camp</string>
+    <string name="node_marchand">Marchand</string>
+    <string name="node_evenement">Mystère</string>
+    <string name="node_tresor">Trésor</string>
+    <string name="node_boss">Gardien</string>
+    <string name="node_reachable">%1$s, accessible</string>
+    <string name="node_here">%1$s, tu es ici</string>
+    <string name="node_done">%1$s, déjà visité</string>
+
+    <!-- Combat -->
+    <string name="combat_banner">Combat</string>
+    <string name="combat_banner_elite">Combat d’élite</string>
+    <string name="combat_enemy_turn">Tour ennemi</string>
+    <string name="combat_your_turn">Ton tour</string>
+    <string name="combat_revive">La Plume de phénix s’embrase !</string>
+    <string name="combat_win">Victoire</string>
+    <string name="combat_lose">Défaite</string>
+    <string name="combat_end_turn">Fin du tour</string>
+    <string name="combat_energy">Énergie : %1$d sur %2$d</string>
+    <string name="combat_draw">pioche</string>
+    <string name="combat_discard">défausse</string>
+    <plurals name="combat_draw_a11y">
+        <item quantity="one">Pioche : %1$d carte</item>
+        <item quantity="other">Pioche : %1$d cartes</item>
+    </plurals>
+    <plurals name="combat_discard_a11y">
+        <item quantity="one">Défausse : %1$d carte</item>
+        <item quantity="other">Défausse : %1$d cartes</item>
+    </plurals>
+    <string name="combat_blocked">Bloqué</string>
+    <string name="combat_no_energy">Pas assez d’énergie.</string>
+    <string name="combat_unplayable">Cette carte est injouable.</string>
+    <string name="combat_pick_target">Touche un ennemi pour cibler</string>
+    <string name="combat_hero">L’Arcaniste</string>
+    <string name="tuto_drag">Glisse une carte vers le haut pour la jouer.</string>
+    <string name="tuto_fusion">Enchaîne 3 cartes d’un même Prisme, puis change de couleur : Fusion !</string>
+    <string name="tuto_ok">Compris</string>
+    <string name="unit_a11y">%1$s, %2$d PV sur %3$d</string>
+    <string name="unit_block_a11y">%1$d de Bouclier</string>
+    <string name="intent_a11y">Intention : %1$s</string>
+    <string name="intent_damage_a11y">%1$d dégâts</string>
+    <string name="intent_hits_a11y">%1$d dégâts, %2$d fois</string>
+    <string name="resonance">Résonance</string>
+    <string name="resonance_start">Enchaîne un même Prisme pour faire monter la Résonance</string>
+    <plurals name="resonance_remaining">
+        <item quantity="one">Encore %1$d pour une Fusion</item>
+        <item quantity="other">Encore %1$d pour une Fusion</item>
+    </plurals>
+    <string name="resonance_option">%1$s → %2$s</string>
+    <string name="prism_braise">Braise</string>
+    <string name="prism_maree">Marée</string>
+    <string name="prism_seve">Sève</string>
+    <string name="prism_eclat">Éclat</string>
+    <string name="status_burn">Brûlure</string>
+    <string name="status_frost">Givre</string>
+    <string name="status_fragile">Fragilité</string>
+    <string name="status_strength">Force</string>
+    <string name="status_thorns">Épines</string>
+    <string name="power_fournaise">Fournaise</string>
+    <string name="power_abysses">Abysses</string>
+    <string name="power_croissance">Croissance</string>
+    <string name="power_cristallisation">Cristallisation</string>
+    <string name="power_aube">Aube</string>
+
+    <!-- Cartes -->
+    <string name="type_attaque">Attaque</string>
+    <string name="type_sort">Sort</string>
+    <string name="type_pouvoir">Pouvoir</string>
+    <string name="type_fardeau">Fardeau</string>
+    <string name="card_a11y">%1$s, coût %2$d. %3$s</string>
+    <string name="card_a11y_unplayable">%1$s, injouable. %2$s</string>
+    <string name="card_upgraded">améliorée</string>
+    <string name="card_off">trop chère pour le moment</string>
+    <string name="card_selected">sélectionnée</string>
+
+    <!-- Récompense -->
+    <string name="reward_title">Victoire !</string>
+    <string name="reward_sub">Les Prismes vibrent encore de la bataille.</string>
+    <plurals name="reward_gold">
+        <item quantity="one">%1$d pièce d’or</item>
+        <item quantity="other">%1$d pièces d’or</item>
+    </plurals>
+    <string name="reward_boss_relic">Choisis un talisman de gardien</string>
+    <string name="reward_cards">Ajoute une carte à ton deck</string>
+    <string name="reward_skip">Passer</string>
+    <string name="take">Prendre</string>
+    <string name="continue_run">Continuer le voyage</string>
+    <string name="continue_on">Continuer</string>
+
+    <!-- Marchand -->
+    <string name="shop_title">Le marchand ambulant</string>
+    <string name="shop_sub">« Des cartes qui brillent, des talismans qui chantent… »</string>
+    <string name="shop_sold">Vendu</string>
+    <string name="shop_remove">Retirer une carte · %1$d or</string>
+    <string name="shop_remove_used">Service utilisé</string>
+    <string name="shop_leave">Partir</string>
+    <string name="shop_buy_a11y">Acheter %1$s, %2$d pièces</string>
+    <string name="shop_price_a11y">%1$d pièces</string>
+
+    <!-- Feu de camp -->
+    <string name="rest_title">Feu de camp</string>
+    <string name="rest_sub">Les flammes changent de couleur au rythme de ta respiration.</string>
+    <string name="rest_heal">Se reposer</string>
+    <string name="rest_heal_detail">Soigne %1$d PV</string>
+    <string name="rest_upgrade">Méditer</string>
+    <string name="rest_upgrade_detail">Améliore une carte</string>
+
+    <!-- Événement, trésor -->
+    <string name="event_chosen">Tu as choisi : %1$s.</string>
+    <string name="event_need_gold">Il te faut plus d’or</string>
+    <string name="treasure_title">Un coffre ancien</string>
+    <string name="treasure_relic">Une lumière dorée s’échappe du couvercle.</string>
+    <string name="treasure_gold">Le coffre contenait 75 pièces d’or.</string>
+
+    <!-- Fin d'acte, fin du voyage -->
+    <string name="act_done">Acte %1$d accompli</string>
+    <string name="act_done_text">%1$s retrouve sa lumière. Un fragment du Phare-Monde se rallume au loin. La caravane reprend la route.</string>
+    <string name="act_next">Prochaine étape : %1$s</string>
+    <string name="act_rest">Tu récupères une grande partie de tes forces.</string>
+    <string name="act_go">Reprendre la route</string>
+    <string name="end_win_title">Le Phare-Monde brille à nouveau</string>
+    <string name="end_win_text">La nuit recule. Les Prismes chantent ton nom dans les trois contrées.</string>
+    <string name="end_lose_title">La lanterne s’est éteinte</string>
+    <string name="end_lose_text">Tu es tombée dans %1$s. Le voyage recommencera.</string>
+    <string name="end_score">Score</string>
+    <string name="end_floors">Étapes</string>
+    <string name="end_kills">Ennemis vaincus</string>
+    <string name="end_fusions">Fusions</string>
+    <string name="end_chain">Résonance max</string>
+    <string name="end_damage">Dégâts infligés</string>
+    <string name="end_to_title">Retour à l’écran titre</string>
+
+    <!-- Listes de cartes -->
+    <string name="deck_view">Ton deck (%1$d)</string>
+    <string name="deck_remove">Retirer une carte (%1$d)</string>
+    <string name="deck_upgrade">Améliorer une carte (%1$d)</string>
+    <string name="deck_draw">Pioche (%1$d)</string>
+    <string name="deck_discard">Défausse (%1$d)</string>
+</resources>
