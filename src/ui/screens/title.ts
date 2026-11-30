@@ -50,6 +50,7 @@ export function howTo(app: App) {
     sec("La Résonance", "Enchaîne des cartes du même Prisme pour faire monter la Résonance. Beaucoup de cartes deviennent plus fortes avec elle. Les cartes Éclat (or) ajoutent de la Résonance sans briser la chaîne."),
     sec("Les Fusions", "Quand ta Résonance atteint 3, change de Prisme pour déclencher une Fusion :", "🔥+💧 Vapeur : dégâts à tous les ennemis.", "🔥+🌿 Incendie : Brûlure massive.", "💧+🌿 Floraison : soin et Bouclier."),
     sec("Au clavier", "Tab et Entrée partout. En combat : les chiffres 1 à 9 jouent la carte correspondante (avec plusieurs ennemis, Tab choisit la cible puis Entrée), E finit le tour, Échap annule ou ferme une fenêtre."),
+    sec("À la manette", "La croix (ou le stick) passe d'un bouton ou d'une carte à sa voisine, A valide, B annule ou ferme, X finit le tour, Start ouvre le menu."),
     sec("Les statuts", "Brûlure : perd des PV au début de son tour. Givre : inflige 25 % de dégâts en moins. Fragilité : subit 50 % de dégâts en plus. Épines : renvoie des dégâts aux attaquants."),
   ));
 }
