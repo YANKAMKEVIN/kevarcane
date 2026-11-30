@@ -117,10 +117,21 @@ try {
   await rotate(page, 0);
 
   // Menu au retour, « Écran titre » au doigt, « Continuer le voyage » proposé, puis sortie.
-  await calme(page);
-  await retourVers(page, 'retour : menu du voyage', () => !!document.querySelector('.overlay .modal .menu'));
-  await tapOn(page, 'text=Écran titre');
-  await until(page, 'écran titre depuis le menu', titre, 8000);
+  // Juste après le retour en portrait, le premier toucher peut tomber à côté (écran qui se
+  // réajuste) : on vérifie où il a mené et on recommence au besoin.
+  await sleep(1500);
+  let auTitre = false;
+  for (let essai = 1; essai <= 3 && !auTitre; essai++) {
+    await calme(page);
+    if (!(await page.evaluate(() => !!document.querySelector('.overlay .modal .menu')))) {
+      await back();
+      await page.waitForFunction(() => !!document.querySelector('.overlay .modal .menu'), null, { timeout: 8000 }).catch(() => {});
+    }
+    await tapOn(page, 'text=Écran titre');
+    auTitre = await page.waitForFunction(titre, null, { timeout: 6000 }).then(() => true, () => false);
+    if (!auTitre) console.log(`      essai ${essai} : ${JSON.stringify(await page.evaluate(() => ({ titre: !!document.querySelector('.title-screen'), fenetre: !!document.querySelector('.overlay .modal'), combat: !!document.querySelector('.combat-screen'), w: innerWidth, h: innerHeight })))}`);
+  }
+  check(auTitre, "« Écran titre » au doigt depuis le menu du voyage");
   check(await page.evaluate(() => !!document.querySelector('[data-test=continue]')), 'voyage gardé : « Continuer le voyage » proposé au titre');
   await sleep(800);
   await back();
