@@ -1,0 +1,4 @@
+/* Captures de référence : le canvas des particules (vivant) est caché. */
+canvas.fx {
+  visibility: hidden !important;
+}
