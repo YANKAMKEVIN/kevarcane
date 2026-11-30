@@ -7,6 +7,7 @@ import { artUrl } from "./assets";
 import { audio } from "./audio";
 import { cardEl } from "./card";
 import { activatable, clear, h } from "./dom";
+import { trapTab } from "./focus";
 import { Particles } from "./fx/particles";
 import { CombatView } from "./screens/combat";
 import { renderMap } from "./screens/map";
@@ -228,6 +229,7 @@ export class App {
       { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": title, onclick: (e: Event) => e.target === m && close() },
       h("div", { class: "modal-box" }, h("div", { class: "modal-head" }, h("h2", {}, title), x), body),
     );
+    trapTab(m);
     this.overlay.append(m);
     // le clavier entre dans la fenêtre, puis revient d'où il venait
     x.focus({ preventScroll: true });
