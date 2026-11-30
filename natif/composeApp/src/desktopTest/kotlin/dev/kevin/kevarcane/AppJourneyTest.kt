@@ -98,11 +98,15 @@ class AppJourneyTest {
             val seen = mutableSetOf<String>()
             var steps = 0
             var idle = 0
+            val recent = ArrayDeque<String>()
 
             fun advance() {
                 waitForIdle()
                 screen()?.let(seen::add)
-                if (step() != null) {
+                val done = step()
+                if (done != null) {
+                    recent.addLast("${screen()}: $done")
+                    if (recent.size > HISTORY) recent.removeFirst()
                     steps++
                     idle = 0
                 } else {
@@ -130,7 +134,10 @@ class AppJourneyTest {
 
             // Jusqu'au bout du voyage.
             while (!over() && steps < MAX_STEPS) advance()
-            assertTrue(over(), "voyage non terminé après $steps actions, écrans vus : $seen")
+            assertTrue(
+                over(),
+                "voyage non terminé après $steps actions, écrans vus : $seen, dernières actions :\n${recent.joinToString("\n")}",
+            )
             assertTrue("ecran-combat" in seen && "ecran-recompense" in seen, "écrans vus : $seen")
             val profile = repo().save.value.profile
             assertTrue(profile.bestScore > 0)
@@ -144,7 +151,8 @@ class AppJourneyTest {
         const val SEED = 20_240_611L
         const val TIMEOUT = 20_000L
         const val PAUSE_AFTER = 12
-        const val MAX_STEPS = 4000
+        const val MAX_STEPS = 1500
+        const val HISTORY = 40
         const val MAX_IDLE = 2000
         const val FRAME = 50L
         val TEST_TIMEOUT = 10.minutes

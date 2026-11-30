@@ -73,6 +73,7 @@ class GameJourneyTest {
         var steps = 0
         var idle = 0
         var backDone = false
+        val recent = ArrayDeque<String>()
         while (!rule.over() && steps < MAX_STEPS) {
             rule.waitForIdle()
             val screen = rule.screen()
@@ -86,7 +87,10 @@ class GameJourneyTest {
                 rule.waitUntil(TIMEOUT) { !rule.exists("fenetre-menu") }
                 backDone = true
             }
-            if (rule.step() != null) {
+            val done = rule.step()
+            if (done != null) {
+                recent.addLast("$screen: $done")
+                if (recent.size > HISTORY) recent.removeFirst()
                 steps++
                 idle = 0
             } else {
@@ -95,7 +99,7 @@ class GameJourneyTest {
                 Thread.sleep(IDLE_MS)
             }
         }
-        assertTrue("voyage non terminé après $steps actions", rule.over())
+        assertTrue("voyage non terminé après $steps actions, dernières :\n${recent.joinToString("\n")}", rule.over())
         capture("99-fin")
         rule.onNodeWithTag("retour-titre").performClick()
         rule.waitTag("ecran-titre")
@@ -104,7 +108,8 @@ class GameJourneyTest {
     private companion object {
         const val SEED = 20_240_611L
         const val TIMEOUT = 30_000L
-        const val MAX_STEPS = 4000
+        const val MAX_STEPS = 1500
+        const val HISTORY = 40
         const val MAX_IDLE = 400
         const val IDLE_MS = 25L
         const val PNG_QUALITY = 100
