@@ -7,6 +7,7 @@ Pour reproduire les chiffres :
 ```bash
 npm run equilibrage          # 1 000 voyages sur 2 processus (~1 min), détail dans equilibrage.json
 npx tsx scripts/equilibrage.ts 300 2   # balayage plus court
+npm run niveaux              # 300 voyages pour chacun des quatre niveaux du bot (~45 s)
 ```
 
 Graines : `i × 104729` pour i = 1…1000. Ce ne sont pas les graines de la CI (`i × 7919`), pour ne pas régler le bot sur les parties qu'il doit réussir en CI.
@@ -28,6 +29,32 @@ L'ancien bot gagnait trop peu de voyages pour qu'on puisse juger quoi que ce soi
 | Durée de 200 voyages (un processus) | ≈ 10 min (extrapolé de 40 voyages en 117 s) | ≈ 25 s |
 
 Un bot aussi fort ne joue pas comme un humain. Ses résultats disent **où le jeu est dur pour un joueur qui optimise**, pas quelle difficulté ressentira un débutant. L'écart entre l'ancien bot (qui joue à peu près « carte par carte ») et le nouveau montre surtout que **le jeu récompense fortement le calcul** : un joueur appliqué gagne souvent, un joueur distrait perd presque toujours.
+
+## 1 bis. Courbe de difficulté : quatre niveaux de bot (30/11)
+
+Un seul bot très fort ne dit pas ce que vivra une joueuse. Le bot a maintenant **quatre niveaux** (`src/bot/profiles.ts`) ; seule sa façon de combattre change, ses choix de chemin, de cartes, de feu de camp et de marchand restent les mêmes :
+
+- **fort** : calcule toutes les suites de cartes du tour et anticipe le tour ennemi (le bot de la CI) ;
+- **appliqué** : envisage des suites de deux cartes au plus, avec une attention limitée ;
+- **intuitif** : joue carte par carte celle qui paraît la meilleure sur le moment, en regardant les intentions ennemies ;
+- **distrait** : joue carte par carte sans regarder les intentions ennemies (il ne pare presque jamais).
+
+Mêmes 300 voyages pour chaque niveau (`npm run niveaux`, graines `i × 104729`) :
+
+| Niveau | Victoires | Acte 2 atteint | Acte 3 atteint | Étages moyens | Rencontres qui arrêtent le plus de voyages |
+|---|---|---|---|---|---|
+| fort | **81,3 %** | 96,7 % | 89,7 % | 42,7 | Souverain (acte 3) : 21 ; Chimère (élite acte 2) : 8 ; Reine Mirage (acte 1) : 7 |
+| appliqué | **41,7 %** | 82,0 % | 65,0 % | 35,0 | Souverain : 39 ; Reine Mirage : 20 ; Chimère : 17 |
+| intuitif | **5,3 %** | 41,7 % | 17,0 % | 19,9 | Reine Mirage (avec un ou deux Nomades) : 85 ; Sentinelle (élite acte 1) : 46 |
+| distrait | **0,3 %** | 8,0 % | 2,3 % | 11,1 | Sentinelle : 73 ; Reine Mirage : 67 ; Scarabée + Nomade (combat normal acte 1) : 34 |
+
+Ce que ça montre (constat, pas décision) :
+
+- **La marche entre « intuitif » et « appliqué » est énorme** : passer de « une carte à la fois » à « deux cartes pensées ensemble » fait passer de 5 % à 42 % de victoires. Le jeu demande de planifier son tour ; une joueuse qui découvre le jeu sera probablement plus près de « intuitif » au début.
+- **L'acte 1 est le mur pour les joueurs peu calculateurs** : la Sentinelle et la Reine Mirage arrêtent la plupart des voyages des deux niveaux faibles, avant même l'acte 2. Pour les joueurs forts, le mur est le Souverain (acte 3), ce qui est plus classique.
+- Si Kevin vise « un débutant attentif gagne de temps en temps », les leviers sont dans les recommandations ci-dessous (Reine Mirage et Sentinelle en premier) ; c'est sa décision.
+
+Un bot encore plus fort ne changerait pas ces mesures : avec un budget de recherche trois fois plus grand (3 000 positions par tour au lieu de 900), le niveau « fort » fait 84,5 % au lieu de 85,5 % sur 200 voyages. La limite est la note qu'il donne aux positions, pas la quantité de calcul.
 
 ## 2. Taux de victoire et difficulté par acte
 
@@ -120,12 +147,13 @@ Rien de ceci n'a été appliqué.
 4. **Donner du choix au talisman de boss**. La Couronne est le seul talisman de rareté « boss » et domine (+11 points). D'autres talismans de boss (avec une contrepartie) rendraient ce choix intéressant.
 5. **Faire compter l'usure des PV entre les actes**. Le joueur entre dans chaque boss avec environ 90 % de ses PV. Si le jeu doit punir l'usure, le repos de fin d'acte (75 % des PV manquants) pourrait rendre moins.
 6. **Rendre les combats normaux plus dangereux, surtout en fin de partie**. Pour un joueur appliqué, ils sont presque gratuits (≈ 2 PV perdus, moins de 0,5 % de défaites, à tous les actes). Le danger vient uniquement des élites et des boss.
-7. **Tester avec des humains**. Le bot fort gagne 84 % du temps, le bot naïf 8 % : la vraie difficulté pour un joueur se situe entre les deux. Quelques parties enregistrées (taux de victoire, acte atteint) diraient si le jeu est trop dur pour un nouveau venu ; un mode de difficulté pourrait couvrir les deux publics.
+7. **Tester avec des humains**. Les quatre niveaux du bot (section 1 bis) vont de 0,3 % à 81 % de victoires : la vraie difficulté pour un joueur se situe quelque part sur cette courbe. Quelques parties enregistrées (taux de victoire, acte atteint) diraient si le jeu est trop dur pour un nouveau venu ; un mode de difficulté pourrait couvrir les deux publics.
 
 ## 6. Garde-fous en CI
 
 - `npm run bot` : 200 voyages sur les graines de la CI ; échoue au moindre plantage, voyage bloqué ou invariant violé, si le taux de victoire passe sous **70 %** (81 % mesuré, environ 10 points de marge pour les retouches d'équilibrage) ou si les 200 voyages prennent plus de 180 s (≈ 25 s mesurées).
 - `tests/bot.test.ts` : 40 voyages doivent donner au moins 60 % de victoires (80 % mesurés).
+- `tests/bot-niveaux.test.ts` : chaque niveau termine ses voyages sans blocage ni invariant violé, la profondeur de calcul est respectée, le niveau fort va plus loin que le distrait.
 - `tests/bot-strategie.test.ts` : loyauté du bot (aucune lecture de la pioche cachée ou de l'aléa, état non modifié) et décisions de base (achever, parer un coup mortel, feu de camp, marchand, récompenses, éviter une élite avec peu de PV).
 
 Si un changement d'équilibrage fait légitimement baisser le taux de victoire sous le seuil, il faut abaisser `BOT_MIN_WIN_RATE` dans `.github/workflows/ci.yml` et le seuil de `tests/bot.test.ts`, en le disant dans le commit.

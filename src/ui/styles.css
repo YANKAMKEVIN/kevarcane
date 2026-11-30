@@ -367,3 +367,10 @@ button:disabled { cursor: default; }
 .tuto { position: absolute; left: 30px; right: 30px; top: 46%; z-index: 30; padding: 16px 20px; border-radius: 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;
   background: #0d1030ee; box-shadow: inset 0 0 0 2px var(--gold), 0 10px 30px #000; animation: panelIn .5s .6s both; font-size: 20px; }
 .tuto strong { color: var(--gold2); font-size: 22px; } .tuto .btn { font-size: 18px; padding: 8px 18px; margin-top: 4px; }
+
+/* Clavier : focus toujours visible (souris et doigt n'affichent rien) */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--gold2); outline-offset: 3px; border-radius: 10px; }
+.card:focus-visible { outline-offset: 2px; }
+.card.in-hand:focus-visible:not(.selected) { transform: translate(var(--x), -40px) rotate(0) scale(1.12); z-index: 55 !important; }
+.enemy:focus-visible .enemy-sprite { filter: drop-shadow(0 0 14px #ffe08a) drop-shadow(0 18px 18px #000a); }

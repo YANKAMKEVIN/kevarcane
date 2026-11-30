@@ -7,7 +7,7 @@ import type { App } from "../app";
 import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { cardEl } from "../card";
-import { clear, h, wait } from "../dom";
+import { activatable, clear, h, isInteractiveTarget, wait } from "../dom";
 import { hud } from "../hud";
 import { CombatFx, type CombatHost } from "./combat-fx";
 import { INTENT_ICON, hpBar, resonanceMeter, statusRow } from "./combat-widgets";
@@ -59,12 +59,21 @@ export class CombatView implements CombatHost {
       window.removeEventListener("keydown", this.onKey);
       return;
     }
-    if (this.app.busy || !this.run.combat) return;
-    if (e.key === "e" || e.key === "E" || e.key === "Enter") void this.endTurn();
+    // une fenêtre ouverte (pioche, menu…) garde la main ; une touche maintenue ne rejoue pas
+    if (this.app.busy || !this.run.combat || e.repeat || this.app.overlay.querySelector(".modal")) return;
+    if (e.key === "Escape" && this.selected !== null) return this.select(null);
+    // Entrée sur un bouton active ce bouton, elle ne doit pas finir le tour en plus
+    if (e.key === "e" || e.key === "E" || (e.key === "Enter" && !isInteractiveTarget(e.target))) return void this.endTurn();
     const n = Number(e.key);
     if (n >= 1 && n <= 9) {
       const card = this.c.hand[n - 1];
-      if (card) this.tryPlay(card.uid, this.c.enemies.find((x) => !x.dead)?.uid);
+      if (!card) return;
+      const live = this.c.enemies.filter((x) => !x.dead);
+      if (needsTarget(card) && live.length > 1 && canPlay(this.run, card)) {
+        // plusieurs cibles : on choisit l'ennemi (Tab puis Entrée, ou un clic)
+        this.select(card.uid);
+        this.focusTarget();
+      } else this.tryPlay(card.uid, live[0]?.uid);
     }
   };
 
@@ -79,8 +88,12 @@ export class CombatView implements CombatHost {
     this.renderEnemies();
     this.renderPlayer();
     this.renderMeter();
+    // au clavier, la main redessinée garde le focus à la même place
+    const cards = [...this.handEl.children];
+    const focused = cards.indexOf(document.activeElement as Element);
     this.renderHand();
     this.renderControls();
+    if (focused >= 0) (this.handEl.children[Math.min(focused, this.handEl.children.length - 1)] as HTMLElement | undefined)?.focus({ preventScroll: true });
   }
 
   private renderEnemies() {
@@ -103,6 +116,7 @@ export class CombatView implements CombatHost {
     const el = h("div", {
       class: `enemy tier-${d.tier}${e.phase === 2 ? " phase2" : ""}`,
       "data-enemy": e.uid,
+      "aria-label": `${d.name}, ${e.hp} PV sur ${e.maxHp}${e.block ? `, ${e.block} Bouclier` : ""}. Intention : ${m.name}${dmg ? `, ${dmg.per}${dmg.hits > 1 ? ` × ${dmg.hits}` : ""} dégâts` : ""}.`,
       onclick: () => this.onEnemyClick(e.uid),
     },
     intent,
@@ -112,7 +126,7 @@ export class CombatView implements CombatHost {
       hpBar(e.hp, e.maxHp, e.block),
       statusRow(e.st)),
     h("div", { class: "intent-tip" }, m.name));
-    return el;
+    return activatable(el);
   }
 
   private renderPlayer() {
@@ -163,6 +177,11 @@ export class CombatView implements CombatHost {
         el.classList.add("will-fuse", `fuse-${fusionOf(ch.prism, d.prism)}`);
       else if (playable && d.prism && (d.prism === ch.prism || d.prism === "eclat") && ch.n > 0) el.classList.add("will-chain");
       el.addEventListener("pointerdown", (ev) => this.onCardDown(ev, card.uid, el));
+      activatable(el, () => {
+        if (this.app.busy) return;
+        this.tapCard(card.uid);
+        if (this.selected === card.uid && this.enemyZone.classList.contains("choose-target") && this.c.enemies.filter((x) => !x.dead).length > 1) this.focusTarget();
+      });
       this.handEl.append(el);
     });
   }
@@ -237,16 +256,7 @@ export class CombatView implements CombatHost {
     this.drag = null;
     this.handEl.classList.remove("has-drag");
     if (!d) return;
-    if (!d.moved) {
-      // toucher : sélection puis cible
-      const card = this.c.hand.find((x) => x.uid === d.uid);
-      if (!card) return;
-      if (this.selected === d.uid) {
-        if (!needsTarget(card) || this.c.enemies.filter((x) => !x.dead).length === 1) this.tryPlay(d.uid);
-        else this.select(null);
-      } else this.select(d.uid);
-      return;
-    }
+    if (!d.moved) return this.tapCard(d.uid);
     const s = this.scale();
     const dy = (e.clientY - d.y0) / s;
     d.el.classList.remove("dragging", "armed");
@@ -261,6 +271,20 @@ export class CombatView implements CombatHost {
       if (t !== null) this.tryPlay(d.uid, t);
     } else if (dy < -150) this.tryPlay(d.uid);
     this.hoverTarget = null;
+  }
+
+  private focusTarget() {
+    this.enemyZone.querySelector<HTMLElement>(".enemy:not(.dead)")?.focus({ preventScroll: true });
+  }
+
+  /** Toucher (ou Entrée au clavier) : sélection, puis jeu ou choix de la cible. */
+  private tapCard(uid: number) {
+    const card = this.c.hand.find((x) => x.uid === uid);
+    if (!card) return;
+    if (this.selected !== uid) return this.select(uid);
+    const live = this.c.enemies.filter((x) => !x.dead);
+    if (!needsTarget(card) || live.length === 1) this.tryPlay(uid);
+    else this.select(null);
   }
 
   private select(uid: number | null) {

@@ -13,6 +13,18 @@ import { hiddenInfoClone, simClone } from "./sim";
 
 export const SEARCH_BUDGET = 900;
 
+/** Réglages de la recherche ; les niveaux du bot (`profiles.ts`) les font varier. */
+export interface SearchOptions {
+  /** Nombre maximal de positions examinées pour le tour. */
+  budget: number;
+  /** Longueur maximale d'une suite de cartes envisagée d'un coup (1 = carte par carte). */
+  depth: number;
+  /** Simule le tour ennemi pour noter une fin de tour (sinon : ignore les coups à venir). */
+  lookahead: boolean;
+}
+
+export const STRONG: SearchOptions = { budget: SEARCH_BUDGET, depth: 99, lookahead: true };
+
 type Play = Extract<Action, { t: "play" }>;
 
 function candidatePlays(run: RunState): Play[] {
@@ -49,9 +61,9 @@ function stateKey(run: RunState): string {
 }
 
 /** Valeur d'une fin de tour à partir de cet état. */
-function leafValue(state: RunState, root: RunState): number {
+function leafValue(state: RunState, root: RunState, lookahead = true): number {
   const c = state.combat!;
-  if (c.outcome) return evalPosition(state, root);
+  if (c.outcome || !lookahead) return evalPosition(state, root);
   const sim = simClone(state, { ...state.rng });
   endTurn(sim);
   return evalPosition(sim, root);
@@ -64,10 +76,11 @@ export interface TurnPlan {
   keys: string[];
 }
 
-export function searchTurn(run: RunState, budget = SEARCH_BUDGET): TurnPlan {
+export function searchTurn(run: RunState, opts: Partial<SearchOptions> = {}): TurnPlan {
+  const { budget, depth, lookahead } = { ...STRONG, ...opts };
   const root = hiddenInfoClone(run);
   let left = budget;
-  let best: TurnPlan = { score: leafValue(root, root), plan: [], keys: [] };
+  let best: TurnPlan = { score: leafValue(root, root, lookahead), plan: [], keys: [] };
   const seen = new Set<string>();
   const dfs = (state: RunState, plan: Play[], keys: string[]) => {
     for (const a of candidatePlays(state)) {
@@ -80,9 +93,9 @@ export function searchTurn(run: RunState, budget = SEARCH_BUDGET): TurnPlan {
       left--;
       const p2 = [...plan, a];
       const k2 = [...keys, planKey(sim)];
-      const sc = leafValue(sim, root);
+      const sc = leafValue(sim, root, lookahead);
       if (sc > best.score + 1e-6) best = { score: sc, plan: p2, keys: k2 };
-      if (!sim.combat!.outcome) dfs(sim, p2, k2);
+      if (!sim.combat!.outcome && p2.length < depth) dfs(sim, p2, k2);
     }
   };
   dfs(root, [], []);

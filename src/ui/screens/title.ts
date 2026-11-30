@@ -49,6 +49,7 @@ export function howTo(app: App) {
     sec("Les combats", "Tu as 3 énergies par tour. Joue tes cartes en les faisant glisser vers le haut (ou touche une carte puis sa cible). Les intentions au-dessus des ennemis annoncent leur prochain coup."),
     sec("La Résonance", "Enchaîne des cartes du même Prisme pour faire monter la Résonance. Beaucoup de cartes deviennent plus fortes avec elle. Les cartes Éclat (or) ajoutent de la Résonance sans briser la chaîne."),
     sec("Les Fusions", "Quand ta Résonance atteint 3, change de Prisme pour déclencher une Fusion :", "🔥+💧 Vapeur : dégâts à tous les ennemis.", "🔥+🌿 Incendie : Brûlure massive.", "💧+🌿 Floraison : soin et Bouclier."),
+    sec("Au clavier", "Tab et Entrée partout. En combat : les chiffres 1 à 9 jouent la carte correspondante (avec plusieurs ennemis, Tab choisit la cible puis Entrée), E finit le tour, Échap annule ou ferme une fenêtre."),
     sec("Les statuts", "Brûlure : perd des PV au début de son tour. Givre : inflige 25 % de dégâts en moins. Fragilité : subit 50 % de dégâts en plus. Épines : renvoie des dégâts aux attaquants."),
   ));
 }

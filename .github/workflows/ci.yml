@@ -22,7 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - name: Tests unitaires avec couverture (seuils bloquants dans vite.config.ts)
+        run: npm run coverage
       - run: npm run build
       - name: Budget de poids (JS < 200 Ko gzip)
         run: |

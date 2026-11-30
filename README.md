@@ -14,13 +14,16 @@ npm run test:e2e   # parcours navigateur (Playwright) ; PW_PORT=5617 pour change
 npm run bot        # 200 voyages complets headless (~25 s) : aucun plantage, invariants, taux de victoire
 npm run simulate   # le bot joue 60 parties, résumé rapide
 npm run equilibrage # 1 000 voyages : boss, rencontres, cartes et talismans (voir docs/EQUILIBRAGE.md)
+npm run niveaux    # courbe de difficulté : quatre niveaux de bot sur les mêmes 300 voyages
+npm run coverage   # tests unitaires + couverture (seuils bloquants dans vite.config.ts)
+npx playwright test visual --update-snapshots  # régénérer les captures de référence (relire les images)
 ```
 
 - `src/engine` : moteur pur et déterministe (graine), sans DOM — `combat.ts` (tours, cartes), `combat-core.ts` (dégâts, statuts), `enemy-ai.ts`, `resonance.ts` (Fusions), `run.ts` (voyage), `loot.ts` (butin, marchand), `legal.ts` (actions légales).
 - `src/data` : cartes, ennemis, reliques, événements.
 - `src/save` : sauvegarde versionnée avec somme de contrôle, migrations, copie de secours et validation stricte (`validate.ts`) ; repli en mémoire si le stockage est indisponible.
-- `src/bot` : bot utilisé par les tests, l'équilibrage et la CI — `search.ts` (suites de cartes du tour, tour ennemi simulé), `evaluate.ts` (note d'une position), `sim.ts` (copies légères, pioche remélangée et aléa privé : le bot ne lit jamais le futur), `strategy.ts` + `ratings.ts` (chemin, récompenses, feu, marchand, événements) ; `invariants.ts` vérifie l'état après chaque action.
+- `src/bot` : bot utilisé par les tests, l'équilibrage et la CI — `search.ts` (suites de cartes du tour, tour ennemi simulé), `evaluate.ts` (note d'une position), `sim.ts` (copies légères, pioche remélangée et aléa privé : le bot ne lit jamais le futur), `strategy.ts` + `ratings.ts` (chemin, récompenses, feu, marchand, événements), `profiles.ts` (quatre niveaux de jeu, de « fort » à « distrait ») ; `invariants.ts` vérifie l'état après chaque action.
 - `src/ui` : interface DOM + particules canvas, audio synthétisé.
 - `art/` : prompts et scripts de génération des illustrations (Codex) ; `npm run assets` convertit `art-src/*.png` en WebP.
 
-La CI bloque sur les types, le lint (400 lignes max par fichier), les tests unitaires (chaque carte, ennemi, talisman, Résonance, carte du voyage, marchand, sauvegarde), le budget de poids JS, 200 voyages complets du bot (taux de victoire ≥ 70 %, durée ≤ 180 s) et les parcours en navigateur (chaque écran + partie entière), puis publie sur GitHub Pages.
+La CI bloque sur les types, le lint (400 lignes max par fichier), les tests unitaires (chaque carte, ennemi, talisman, Résonance, carte du voyage, marchand, sauvegarde) avec couverture (au moins 98 % des lignes de la logique), le budget de poids JS, 200 voyages complets du bot (taux de victoire ≥ 70 %, durée ≤ 180 s) et les parcours en navigateur (chaque écran au doigt et au clavier, captures de référence de dix écrans, partie entière), puis publie sur GitHub Pages.

@@ -1,3 +1,12 @@
+// Polices embarquées (alphabet latin seulement) : jeu jouable hors ligne, rendu identique partout.
+import "@fontsource/cinzel-decorative/latin-700.css";
+import "@fontsource/cinzel-decorative/latin-900.css";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/nunito-sans/latin-600.css";
+import "@fontsource/nunito-sans/latin-800.css";
+import "@fontsource/nunito-sans/latin-900.css";
 import "./ui/styles.css";
 import { App } from "./ui/app";
 import { loadManifest, preload } from "./ui/assets";
