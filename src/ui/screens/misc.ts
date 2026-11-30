@@ -7,7 +7,7 @@ import { ACT_NAME } from "../app";
 import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { cardEl } from "../card";
-import { h } from "../dom";
+import { activatable, h } from "../dom";
 import { hud, relicIcon } from "../hud";
 
 function panel(title: string, sub: string | null, ...body: (HTMLElement | null)[]): HTMLElement {
@@ -56,7 +56,7 @@ function reward(app: App): HTMLElement {
         el.classList.add("pickable", "deal");
         el.style.animationDelay = `${i * 120}ms`;
         el.addEventListener("click", () => { audio.play("card"); void app.act({ t: "takeCard", index: i }); });
-        return el;
+        return activatable(el);
       })),
       h("button", { class: "btn ghost", "data-test": "skip-cards", onclick: () => { audio.play("click"); void app.act({ t: "skipCards" }); } }, "Passer"));
   }
@@ -72,7 +72,11 @@ function shop(app: App): HTMLElement {
   const cards = s.cards.map((it, i) => {
     const el = cardEl(it.card, { playable: !it.sold && run.gold >= it.price });
     const wrap = h("div", { class: `shop-item${it.sold ? " sold" : ""}` }, el, h("span", { class: `price${run.gold < it.price ? " cant" : ""}` }, h("i", { class: "ico-coin" }), it.sold ? "Vendu" : String(it.price)));
-    if (!it.sold && run.gold >= it.price) wrap.addEventListener("click", () => { audio.play("coin"); void app.act({ t: "buyCard", index: i }); });
+    if (!it.sold && run.gold >= it.price) {
+      wrap.addEventListener("click", () => { audio.play("coin"); void app.act({ t: "buyCard", index: i }); });
+      el.removeAttribute("role");
+      activatable(wrap).setAttribute("aria-label", `Acheter ${el.getAttribute("aria-label")} Prix : ${it.price} pièces.`);
+    }
     return wrap;
   });
   const relics = s.relics.map((it, i) =>

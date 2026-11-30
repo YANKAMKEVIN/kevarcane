@@ -6,7 +6,7 @@ import { SaveStore, type KV, type SaveData } from "../save/save";
 import { artUrl } from "./assets";
 import { audio } from "./audio";
 import { cardEl } from "./card";
-import { clear, h } from "./dom";
+import { activatable, clear, h } from "./dom";
 import { Particles } from "./fx/particles";
 import { CombatView } from "./screens/combat";
 import { renderMap } from "./screens/map";
@@ -57,6 +57,16 @@ export class App {
     // différé : le premier render() vide la couche d'overlay
     if (loaded.source === "backup") queueMicrotask(() => this.toast("Sauvegarde restaurée depuis la copie de secours."));
     document.addEventListener("pointerdown", () => audio.unlock(), { once: true });
+    document.addEventListener("keydown", () => audio.unlock(), { once: true });
+    // Échap ferme la fenêtre ouverte la plus récente
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const top = [...this.overlay.querySelectorAll<HTMLElement>(".modal")].pop();
+      if (!top) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      top.querySelector<HTMLElement>(".btn-x")?.click();
+    });
     // expose pour les tests de bout en bout
     (window as unknown as { __kev: App }).__kev = this;
   }
@@ -211,12 +221,21 @@ export class App {
       m.remove();
       onClose?.();
     };
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const x = h("button", { class: "btn-x", "aria-label": "Fermer", onclick: close }, "✕");
     const m = h(
       "div",
-      { class: "modal", onclick: (e: Event) => e.target === m && close() },
-      h("div", { class: "modal-box" }, h("div", { class: "modal-head" }, h("h2", {}, title), h("button", { class: "btn-x", "aria-label": "Fermer", onclick: close }, "✕")), body),
+      { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": title, onclick: (e: Event) => e.target === m && close() },
+      h("div", { class: "modal-box" }, h("div", { class: "modal-head" }, h("h2", {}, title), x), body),
     );
     this.overlay.append(m);
+    // le clavier entre dans la fenêtre, puis revient d'où il venait
+    x.focus({ preventScroll: true });
+    new MutationObserver((_, obs) => {
+      if (m.isConnected) return;
+      obs.disconnect();
+      if (opener?.isConnected && !this.overlay.querySelector(".modal")) opener.focus({ preventScroll: true });
+    }).observe(this.overlay, { childList: true });
     return m;
   }
 
@@ -232,12 +251,14 @@ export class App {
     for (const c of cards) {
       const ok = !filter || filter(c.uid);
       const el = cardEl(c, { playable: ok, small: true });
-      if (onPick && ok)
+      if (onPick && ok) {
         el.addEventListener("click", () => {
           audio.play("click");
           m?.remove();
           onPick(c.uid);
         });
+        activatable(el);
+      }
       grid.append(el);
     }
     m = this.modal(`${title} (${this.run.deck.length})`, grid);
