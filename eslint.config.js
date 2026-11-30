@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "test-results", "playwright-report", "scripts/*.cjs", "scripts/*.mjs"] },
+  { ignores: ["dist", "node_modules", "android", "mobile", "e2e/android*.mjs", "e2e/out", "test-results", "playwright-report", "scripts/*.cjs", "scripts/*.mjs"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

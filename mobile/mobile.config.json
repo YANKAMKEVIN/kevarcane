@@ -1,0 +1,10 @@
+{
+  "$comment": "Kit mobile : icône = l'héroïne peinte (public/assets/heroine.webp, détourée) devant le ciel de l'écran titre (public/assets/fond_titre.webp). appId et nom : capacitor.config.json.",
+  "icon": {
+    "foreground": "public/assets/heroine.webp",
+    "background": "public/assets/fond_titre.webp",
+    "backgroundCrop": { "left": 0, "top": 120, "width": 720, "height": 720 },
+    "color": "#0d1030",
+    "glow": "#c9a2ff"
+  }
+}
