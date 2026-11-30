@@ -190,7 +190,8 @@ private fun EnemyView(
                 scaleX = s * scale
                 scaleY = s * scale
                 translationY = if (present) 0f else (1 - life.value) * 30.wpx.toPx()
-            }.clearAndSetSemantics {
+            }.testTag("ennemi-$key")
+            .clearAndSetSemantics {
                 contentDescription = description
                 if (targetable) {
                     role = Role.Button
@@ -205,7 +206,7 @@ private fun EnemyView(
                 } else {
                     Modifier
                 },
-            ).testTag("ennemi-$key"),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -309,7 +310,7 @@ fun HeroView(
     val bob = rememberBob(3600, 0, reduced)
     val description = unitDescription(hero)
     Row(
-        modifier.clearAndSetSemantics { contentDescription = description }.testTag("heroine"),
+        modifier.testTag("heroine").clearAndSetSemantics { contentDescription = description },
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {

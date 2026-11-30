@@ -277,7 +277,8 @@ private fun MapNode(
                 scaleX = pulse
                 scaleY = pulse
                 this.alpha = alpha
-            }.clearAndSetSemantics {
+            }.testTag(if (n.reachable) "etape-accessible-${n.id}" else "etape-${n.id}")
+            .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
                 if (n.reachable) {
@@ -288,7 +289,7 @@ private fun MapNode(
                 } else {
                     disabled()
                 }
-            }.testTag(if (n.reachable) "etape-accessible-${n.id}" else "etape-${n.id}"),
+            },
         contentAlignment = Alignment.Center,
     ) {
         val glow = n.here || n.reachable || boss

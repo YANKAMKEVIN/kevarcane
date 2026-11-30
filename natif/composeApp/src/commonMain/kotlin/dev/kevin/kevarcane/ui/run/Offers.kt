@@ -118,7 +118,8 @@ fun PickableCard(
                 } else {
                     Modifier
                 },
-            ).clearAndSetSemantics {
+            ).testTag(tag)
+            .clearAndSetSemantics {
                 contentDescription = text
                 if (onClick != null) {
                     role = Role.Button
@@ -127,7 +128,7 @@ fun PickableCard(
                         true
                     }
                 }
-            }.testTag(tag),
+            },
     ) {
         CardView(card, width)
     }

@@ -94,8 +94,8 @@ fun EnergyOrb(
                     center = Offset.Unspecified,
                 ),
                 CircleShape,
-            ).clearAndSetSemantics { contentDescription = description }
-            .testTag("energie"),
+            ).testTag("energie")
+            .clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -150,10 +150,11 @@ fun PileButton(
                 feedback()
                 onClick()
             }.padding(horizontal = 6.dp, vertical = 2.dp)
+            .testTag(if (draw) "pioche" else "defausse")
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
-            }.testTag(if (draw) "pioche" else "defausse"),
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

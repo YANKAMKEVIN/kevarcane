@@ -118,8 +118,8 @@ private fun Stat(
             .background(Color(0x88000000), PillShape)
             .border(1.dp, Color(0x22FFFFFF), PillShape)
             .padding(start = 4.dp, end = 8.dp)
-            .clearAndSetSemantics { contentDescription = description }
-            .testTag("hud-$tag"),
+            .testTag("hud-$tag")
+            .clearAndSetSemantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -145,10 +145,11 @@ private fun HudButton(
                 feedback()
                 onClick()
             }.padding(horizontal = 6.dp)
+            .testTag("hud-$tag")
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
-            }.testTag("hud-$tag"),
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
         content = content,

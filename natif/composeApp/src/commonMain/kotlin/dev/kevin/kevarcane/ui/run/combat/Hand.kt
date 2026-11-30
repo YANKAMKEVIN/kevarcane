@@ -325,7 +325,8 @@ private fun HandCard(
                 } else {
                     Modifier
                 },
-            ).clearAndSetSemantics {
+            ).testTag("carte-${card.uid}")
+            .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
                 this.selected = selected
@@ -335,7 +336,7 @@ private fun HandCard(
                         true
                     }
                 }
-            }.testTag("carte-${card.uid}"),
+            },
     ) {
         CardView(card, CARD_W.wpx, lifted = lifted || armed)
     }
