@@ -2,6 +2,7 @@ package dev.kevin.kevarcane.android
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -90,6 +91,7 @@ class GameJourneyTest {
             val done = rule.step()
             if (done != null) {
                 recent.addLast("$screen: $done")
+                Log.i(TAG, "${steps + 1} $screen: $done")
                 if (recent.size > HISTORY) recent.removeFirst()
                 steps++
                 idle = 0
@@ -108,6 +110,7 @@ class GameJourneyTest {
     private companion object {
         const val SEED = 20_240_611L
         const val TIMEOUT = 30_000L
+        const val TAG = "Parcours"
         const val MAX_STEPS = 1500
         const val HISTORY = 40
         const val MAX_IDLE = 400
