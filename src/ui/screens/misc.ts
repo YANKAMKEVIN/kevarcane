@@ -1,6 +1,7 @@
 import { eventDef } from "../../data/events";
 import { relicDef } from "../../data/relics";
 import { canUpgrade, cardName } from "../../engine/cards";
+import { nextGoal, performanceLine, RUN_LOSE_TITLE, RUN_WIN_TITLE, winTitle } from "../../engine/praise";
 import { score } from "../../engine/run";
 import type { App } from "../app";
 import { ACT_NAME } from "../app";
@@ -61,7 +62,7 @@ function reward(app: App): HTMLElement {
       h("button", { class: "btn ghost", "data-test": "skip-cards", onclick: () => { audio.play("click"); void app.act({ t: "skipCards" }); } }, "Passer"));
   }
   return h("section", { class: "screen reward-screen" }, hud(app),
-    panel("Victoire !", "Les Prismes vibrent encore de la bataille.", ...items, cards,
+    panel(winTitle(run), "Les Prismes vibrent encore de la bataille.", ...items, cards,
       h("button", { class: "btn big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }, "Continuer le voyage")));
 }
 
@@ -155,13 +156,27 @@ function runEnd(app: App): HTMLElement {
   const win = run.screen === "victoire";
   app.setBackground(win ? "fond_titre" : "fond_citadelle", "dim");
   const s = run.stats;
-  const stat = (k: string, v: string | number) => h("div", { class: "stat" }, h("span", {}, k), h("strong", {}, String(v)));
+  const sc = score(run);
+  const prev = app.lastBest ?? { bestScore: app.save.profile.bestScore, bestAct: app.save.profile.bestAct };
+  // Les éléments arrivent en file, toutes les 300 ms (--i), et ce qui attend la joueuse en dernier.
+  let i = 0;
+  const q = () => `--i:${i++}`;
+  const title = h("h2", { class: "panel-title", style: q() }, win ? RUN_WIN_TITLE : RUN_LOSE_TITLE);
+  const exploit = h("p", { class: "panel-sub exploit", "data-test": "exploit", style: q() },
+    performanceLine(run, { actName: ACT_NAME[run.act] ?? "", foes: app.lastFoes ?? undefined, abandoned: app.lastFoes === null }));
+  const stat = (k: string, v: string | number) => h("div", { class: "stat", style: q() }, h("span", {}, k), h("strong", {}, String(v)));
+  const stats = win
+    ? [stat("Score", sc), stat("Étapes", s.floors), stat("Ennemis vaincus", s.kills), stat("Fusions", s.fusions), stat("Résonance max", s.maxChain), stat("Dégâts infligés", s.damageDealt)]
+    : [stat("Score", sc), stat("Étapes", s.floors), stat("Ennemis vaincus", s.kills)];
+  const replay = () => { audio.unlock(); audio.play("click"); app.newGame(); };
   return h("section", { class: `screen end-screen ${win ? "win" : "lose"}` },
-    panel(win ? "Le Phare-Monde brille à nouveau" : "La lanterne s'est éteinte",
-      win ? "La nuit recule. Les Prismes chantent ton nom dans les trois contrées." : `Tu es tombée dans ${ACT_NAME[run.act]}. Le voyage recommencera.`,
-      h("div", { class: "stats" },
-        stat("Score", score(run)), stat("Étapes", s.floors), stat("Ennemis vaincus", s.kills),
-        stat("Fusions", s.fusions), stat("Résonance max", s.maxChain), stat("Dégâts infligés", s.damageDealt)),
-      h("div", { class: "end-deck" }, ...run.deck.slice(0, 40).map((c) => h("span", { class: "chip" }, cardName(c)))),
-      h("button", { class: "btn big primary", "data-test": "to-title", onclick: () => app.endRunToTitle() }, "Retour à l'écran titre")));
+    h("div", { class: "panel file" },
+      title,
+      exploit,
+      h("div", { class: "stats" }, ...stats),
+      win ? h("div", { class: "end-deck", style: q() }, ...run.deck.slice(0, 40).map((c) => h("span", { class: "chip" }, cardName(c)))) : null,
+      h("p", { class: "next-goal", "data-test": "suite", style: q() }, nextGoal(sc, prev, run.act, win, ACT_NAME[run.act + 1])),
+      h("div", { class: "end-actions" },
+        h("button", { class: "btn big primary", "data-test": "rejouer", onclick: replay }, win ? "Nouveau voyage" : "Rejouer"),
+        h("button", { class: "btn ghost", "data-test": "to-title", onclick: () => app.endRunToTitle() }, "Écran titre"))));
 }

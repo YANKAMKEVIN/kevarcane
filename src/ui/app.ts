@@ -1,5 +1,6 @@
 import { relicDef } from "../data/relics";
 import { cardDef } from "../data/cards";
+import { enemyDef } from "../data/enemies";
 import { dispatch, newRun, score } from "../engine/run";
 import type { Action, GameEvent, RunState } from "../engine/types";
 import { SaveStore, type KV, type SaveData } from "../save/save";
@@ -34,6 +35,9 @@ export class App {
   combat: CombatView | null = null;
   busy = false;
   onTitle = true;
+  /** Fin de voyage : ennemis du dernier combat perdu (null : voyage abandonné) et records d'avant. */
+  lastFoes: string[] | null = [];
+  lastBest: { bestScore: number; bestAct: number } | null = null;
   /** Multiplicateur global des durées d'animation (tests : ~0). */
   animScale = 1;
 
@@ -108,6 +112,8 @@ export class App {
 
   newGame(seed = this.fixedSeed ?? (Date.now() ^ (Math.random() * 1e9)) >>> 0) {
     this.run = newRun(seed);
+    this.lastFoes = [];
+    this.lastBest = null;
     this.save.profile.runs++;
     this.onTitle = false;
     this.persist();
@@ -139,6 +145,10 @@ export class App {
       return;
     }
     this.trackProfile(ev);
+    // première carte jouée : le guidage du premier voyage s'arrête et ne revient plus
+    if (a.t === "play") this.save.profile.tutorialDone = true;
+    if (snapshot && this.run.screen === "defaite")
+      this.lastFoes = snapshot.combat?.enemies.filter((e) => !e.dead).map((e) => enemyDef(e.id).name) ?? [];
     this.persist();
     if (this.combat && snapshot && (before === "combat" || this.run.screen === "combat")) {
       this.busy = true;
@@ -169,6 +179,7 @@ export class App {
   private finishRun() {
     if (!this.run) return;
     const p = this.save.profile;
+    this.lastBest = { bestScore: p.bestScore, bestAct: p.bestAct };
     const sc = score(this.run);
     p.bestScore = Math.max(p.bestScore, sc);
     p.bestAct = Math.max(p.bestAct, this.run.act);
@@ -179,6 +190,7 @@ export class App {
   abandon() {
     if (!this.run) return;
     this.run.screen = "defaite";
+    this.lastFoes = null;
     this.finishRun();
     this.persist();
     this.render();

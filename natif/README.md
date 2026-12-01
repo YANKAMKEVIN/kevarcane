@@ -10,7 +10,7 @@ les deux s'installent côte à côte (`dev.kevin.kevarcane` et `dev.kevin.kevarc
 ## Essayer
 
 - **Android** : à chaque fusion dans `main`, la CI publie
-  [kevarcane-natif.apk](https://github.com/yankamkevin/kevarcane/releases/download/natif-v1.2.0/kevarcane-natif.apk)
+  [kevarcane-natif.apk](https://github.com/yankamkevin/kevarcane/releases/download/natif-v1.3.0/kevarcane-natif.apk)
   (signé avec la clé de Kevin, R8, release).
 - **iOS** : sans compte Apple Developer, l'appli est compilée et lancée sur simulateur en CI uniquement.
 - **Bureau** (développement) : `./gradlew :composeApp:run` ouvre le jeu dans une fenêtre.

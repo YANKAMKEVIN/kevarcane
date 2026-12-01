@@ -3,42 +3,40 @@ import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { h } from "../dom";
 import { openMenu } from "../hud";
+import { VERSION } from "../../native/version";
 
 export function renderTitle(app: App): HTMLElement {
   const p = app.save.profile;
   const canContinue = !!app.run && app.run.screen !== "victoire" && app.run.screen !== "defaite";
   const logo = artUrl("logo");
+  const go = (f: () => void) => () => { audio.unlock(); audio.play("click"); f(); };
+  const newRun = go(() => {
+    if (!canContinue) return app.newGame();
+    const ok = h("div", { class: "confirm" },
+      h("p", {}, "Un voyage est en cours. Le remplacer ?"),
+      h("div", { class: "row" },
+        h("button", { class: "btn danger", onclick: () => app.newGame() }, "Nouveau voyage"),
+        h("button", { class: "btn", onclick: () => m.remove() }, "Annuler")));
+    const m = app.modal("Nouveau voyage", ok);
+  });
+  // Un seul gros bouton doré sous le pouce (75 % de la hauteur) ; le reste en boutons discrets.
+  const main = canContinue
+    ? h("button", { class: "btn hero primary", "data-test": "continue", onclick: go(() => app.continueGame()) }, "Continuer le voyage")
+    : h("button", { class: "btn hero primary", "data-test": "new-run", onclick: newRun }, p.runs === 0 ? "Jouer" : "Nouveau voyage");
   return h(
     "section",
     { class: "screen title-screen" },
     h("div", { class: "title-logo" },
       logo ? h("img", { src: logo, alt: "Kevarcane" }) : h("h1", { class: "logo-text" }, "KEVARCANE"),
       h("p", { class: "tagline" }, "Rallume le Phare-Monde. Fais résonner les Prismes.")),
-    h("div", { class: "title-menu" },
-      canContinue
-        ? h("button", { class: "btn big primary", "data-test": "continue", onclick: () => { audio.unlock(); audio.play("click"); app.continueGame(); } }, "Continuer le voyage")
-        : null,
-      h("button", {
-        class: `btn big ${canContinue ? "" : "primary"}`,
-        "data-test": "new-run",
-        onclick: () => {
-          audio.unlock();
-          audio.play("click");
-          if (canContinue) {
-            const ok = h("div", { class: "confirm" },
-              h("p", {}, "Un voyage est en cours. Le remplacer ?"),
-              h("div", { class: "row" },
-                h("button", { class: "btn danger", onclick: () => app.newGame() }, "Nouveau voyage"),
-                h("button", { class: "btn", onclick: () => m.remove() }, "Annuler")));
-            const m = app.modal("Nouveau voyage", ok);
-          } else app.newGame();
-        },
-      }, "Nouveau voyage"),
-      h("button", { class: "btn", onclick: () => howTo(app) }, "Comment jouer"),
+    h("div", { class: "title-cta" }, main),
+    h("div", { class: "title-more" },
+      canContinue ? h("button", { class: "btn ghost", "data-test": "new-run", onclick: newRun }, "Nouveau voyage") : null,
+      h("button", { class: "btn ghost", onclick: () => howTo(app) }, "Comment jouer"),
       h("button", { class: "btn ghost", onclick: () => openMenu(app) }, "Réglages")),
     h("div", { class: "title-stats" },
       h("span", {}, `Voyages : ${p.runs}`), h("span", {}, `Victoires : ${p.wins}`), h("span", {}, `Meilleur score : ${p.bestScore}`)),
-    h("div", { class: "version" }, "v0.1"),
+    h("div", { class: "version" }, `v${VERSION}`),
   );
 }
 

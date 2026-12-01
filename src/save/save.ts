@@ -29,6 +29,12 @@ export interface Profile {
   bestAct: number;
   totalFusions: number;
   seenCards: string[];
+  /**
+   * Premier voyage guidé terminé (première carte jouée). Champ facultatif : absent, il vaut faux,
+   * et le guidage ne vise de toute façon que le tout premier voyage (`runs <= 1`). Le format reste en
+   * v2 (aucune migration nécessaire) et la version native lit toujours les mêmes sauvegardes.
+   */
+  tutorialDone?: boolean;
 }
 
 export interface SaveData {

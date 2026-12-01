@@ -107,6 +107,7 @@ export function validate(d: unknown): d is SaveData {
   if (!isObj(d) || !isObj(d.profile) || !isObj(d.settings)) return false;
   const p = d.profile;
   if (!num(p.runs) || !num(p.bestScore) || !Array.isArray(p.seenCards)) return false;
+  if (p.tutorialDone !== undefined && typeof p.tutorialDone !== "boolean") return false;
   const s = d.settings;
   if (!num(s.music) || !num(s.sfx)) return false;
   return d.run === null || validRun(d.run);
