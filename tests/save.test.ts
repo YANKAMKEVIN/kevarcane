@@ -63,4 +63,13 @@ describe("sauvegarde", () => {
     const body = JSON.stringify({ run: { seed: "x" }, profile: defaultSave().profile, settings: {} });
     expect(deserialize(JSON.stringify({ v: SAVE_VERSION, sum: checksum(body), data: body }))).toBeNull();
   });
+  it("garde le drapeau du premier voyage guidé, facultatif et booléen (format inchangé)", () => {
+    const d = defaultSave();
+    expect(d.profile.tutorialDone).toBeUndefined();
+    d.profile.tutorialDone = true;
+    expect(deserialize(serialize(d))!.profile.tutorialDone).toBe(true);
+    const bad = JSON.stringify({ ...d, profile: { ...d.profile, tutorialDone: "oui" } });
+    expect(deserialize(JSON.stringify({ v: SAVE_VERSION, sum: checksum(bad), data: bad }))).toBeNull();
+    expect(SAVE_VERSION).toBe(2);
+  });
 });
