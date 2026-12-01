@@ -4,6 +4,18 @@ Roguelite de cartes original. Enchaîne les cartes d'un même Prisme pour faire 
 
 **Jouer :** https://yankamkevin.github.io/kevarcane/
 
+## Premier contact (version 1.3.0)
+
+Le jeu suit la « grille top 10 » des jeux mobiles :
+
+- **Accueil à un seul bouton** : « Jouer » (puis « Continuer le voyage » ou « Nouveau voyage »), doré, sous le pouce à 75 % de la hauteur ; « Comment jouer » et « Réglages » restent discrets.
+- **Deux touchers avant de jouer** : l'accueil, puis le premier combat sur la carte.
+- **Premier voyage guidé** : une main fantôme désigne un combat, puis une carte à jouer (et l'ennemi s'il y en a plusieurs) ; le reste s'assombrit. Elle disparaît à la première carte jouée et ne revient plus (`profile.tutorialDone`, champ facultatif de la sauvegarde v2). Logique pure dans `src/engine/guide.ts`.
+- **Cibles d'au moins 44 px** sur le plus petit téléphone (scène de 720 px réduite de moitié : 88 px de scène), zones de toucher agrandies pour les icônes du bandeau.
+- **Couleurs** : texte à 4,5:1 au moins, Marée un peu bleuie pour que les quatre Prismes restent distincts en protanopie, deutéranopie et tritanopie (ΔE ≥ 10, `tests/palette.test.ts`) ; le nom du Prisme est aussi écrit sur chaque carte, et l'aperçu de Fusion porte le symbole « ✦ Fusion ».
+- **Fin de voyage** : titres de victoire qui changent (`src/engine/praise.ts`), une phrase qui nomme l'exploit ou dit face à qui la lanterne s'est éteinte, éléments en file toutes les 300 ms, le prochain record en dernier ; « Rejouer » relance en un toucher.
+- `e2e/grille.spec.ts` mesure tout cela au téléphone à chaque PR.
+
 ## Appli Android
 
 APK installable (Capacitor), plein écran, icône (l’héroïne devant le ciel de l’écran titre) et écran de démarrage tirés des illustrations du jeu. L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevarcane/releases/latest/download/kevarcane.apk> (l’ouvrir, puis autoriser l’installation).
@@ -35,7 +47,7 @@ open ios/App/App.xcodeproj
 npm ci
 npm run dev        # serveur local
 npm run check      # types + lint + tests
-npm run test:e2e   # parcours navigateur (Playwright) ; PW_PORT=5617 pour changer de port
+npm run test:e2e   # parcours navigateur (Playwright, dont la grille top 10) ; PW_PORT=5617 pour changer de port
 npm run bot        # 200 voyages complets headless (~25 s) : aucun plantage, invariants, taux de victoire
 npm run simulate   # le bot joue 60 parties, résumé rapide
 npm run equilibrage # 1 000 voyages : boss, rencontres, cartes et talismans (voir docs/EQUILIBRAGE.md)
