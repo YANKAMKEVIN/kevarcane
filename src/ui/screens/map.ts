@@ -4,6 +4,7 @@ import type { App } from "../app";
 import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { h } from "../dom";
+import { guideMap } from "../guide";
 import { hud } from "../hud";
 
 const ROW_H = 132;
@@ -23,7 +24,8 @@ export function renderMap(app: App): HTMLElement {
   const jitter = (id: number, k: number) => (((id * 9301 + k * 49297) % 233280) / 233280 - 0.5) * 34;
   const pos = (id: number) => {
     const n = map.nodes[id] ?? map.nodes.find((x) => x.id === id)!;
-    const x = n.type === "boss" ? 360 : 60 + n.col * colW + jitter(n.id, 1);
+    // décalage horizontal léger : deux salles voisines restent à plus de 88 px l'une de l'autre (cibles tactiles)
+    const x = n.type === "boss" ? 360 : 60 + n.col * colW + jitter(n.id, 1) * 0.15;
     const y = height - PAD_BOTTOM - n.row * ROW_H + (n.type === "boss" ? -20 : jitter(n.id, 2) * 0.6);
     return { x, y };
   };
@@ -78,7 +80,7 @@ export function renderMap(app: App): HTMLElement {
     scroller.scrollTop = Math.max(0, cur - 900);
   });
 
-  return h(
+  const screen = h(
     "section",
     { class: "screen map-screen" },
     hud(app),
@@ -87,4 +89,6 @@ export function renderMap(app: App): HTMLElement {
       ...(["combat", "elite", "evenement", "marchand", "feu", "tresor"] as NodeType[]).map((t) =>
         h("span", {}, h("i", { class: `lg t-${t}` }, GLYPH[t]), NODE_LABEL[t]))),
   );
+  guideMap(app, screen);
+  return screen;
 }

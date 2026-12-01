@@ -8,6 +8,7 @@ import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { cardEl } from "../card";
 import { activatable, clear, h, isInteractiveTarget, wait } from "../dom";
+import { guideCombat } from "../guide";
 import { hud } from "../hud";
 import { CombatFx, type CombatHost } from "./combat-fx";
 import { INTENT_ICON, hpBar, resonanceMeter, statusRow } from "./combat-widgets";
@@ -31,17 +32,7 @@ export class CombatView implements CombatHost {
     this.el = h("section", { class: "screen combat-screen" }, this.hudSlot, this.enemyZone, h("div", { class: "player-row" }, this.playerZone, this.controls), this.meter, this.handEl, this.banner);
     this.refresh();
     window.addEventListener("keydown", this.onKey);
-    if (app.save.profile.runs <= 1 && this.run.stats.floors <= 1 && this.c.turn === 1) this.showTutorial();
     queueMicrotask(() => this.fx.showBanner(this.c.kind === "boss" ? enemyDef(this.c.enemies[0]!.id).name : this.c.kind === "elite" ? "Combat d'élite" : "Combat", 900));
-  }
-
-  private showTutorial() {
-    const tip = h("div", { class: "tuto" },
-      h("strong", {}, "Glisse une carte vers le haut pour la jouer."),
-      h("span", {}, "Enchaîne 3 cartes d'un même Prisme, puis change de couleur : Fusion !"),
-      h("button", { class: "btn ghost", onclick: () => tip.remove() }, "Compris"));
-    this.el.append(tip);
-    setTimeout(() => tip.remove(), 12000);
   }
 
   private get run(): RunState {
@@ -94,6 +85,12 @@ export class CombatView implements CombatHost {
     this.renderHand();
     this.renderControls();
     if (focused >= 0) (this.handEl.children[Math.min(focused, this.handEl.children.length - 1)] as HTMLElement | undefined)?.focus({ preventScroll: true });
+    this.guide();
+  }
+
+  /** Premier voyage : la main fantôme montre quoi toucher (voir ui/guide.ts). */
+  private guide() {
+    guideCombat(this.app, this.el, this.selected, () => this.scale());
   }
 
   private renderEnemies() {
@@ -293,6 +290,7 @@ export class CombatView implements CombatHost {
     for (const el of this.handEl.querySelectorAll<HTMLElement>(".card")) el.classList.toggle("selected", Number(el.dataset.uid) === uid);
     const card = uid !== null ? this.c.hand.find((x) => x.uid === uid) : null;
     this.enemyZone.classList.toggle("choose-target", !!card && needsTarget(card));
+    this.guide();
   }
 
   private onEnemyClick(uid: number) {
