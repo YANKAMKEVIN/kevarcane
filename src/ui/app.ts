@@ -17,6 +17,11 @@ import { margesDe, zoneSure } from "./zone";
 
 export const STAGE_W = 720;
 export const STAGE_H = 1280;
+/** Carte du voyage en paysage : scène large, le chemin se lit de gauche à droite. */
+export const STAGE_W_PAYSAGE = 1280;
+export const STAGE_H_PAYSAGE = 720;
+/** Au-delà de ce rapport largeur / hauteur, la carte passe en paysage. */
+export const SEUIL_PAYSAGE = 1.25;
 
 const ACT_BG: Record<number, string> = { 1: "fond_dunes", 2: "fond_sylve", 3: "fond_citadelle" };
 export const ACT_NAME: Record<number, string> = { 1: "Les Dunes d'Opale", 2: "La Sylve de Verre", 3: "La Citadelle d'Éclipse" };
@@ -40,6 +45,8 @@ export class App {
   lastBest: { bestScore: number; bestAct: number } | null = null;
   /** Multiplicateur global des durées d'animation (tests : ~0). */
   animScale = 1;
+  /** La carte est dessinée en paysage (scène 1280 × 720). */
+  paysage = false;
 
   constructor(root: HTMLElement, kv: KV) {
     this.store = new SaveStore(kv);
@@ -79,19 +86,31 @@ export class App {
     (window as unknown as { __kev: App }).__kev = this;
   }
 
-  fit() {
+  fit(rerender = true) {
     // La scène tient dans la zone sûre (hors encoche et barre d'accueil), centrée dessus.
     const z = zoneSure(window.innerWidth, window.innerHeight, margesDe(this.zone));
     const vw = z.largeur;
     const vh = z.hauteur;
     this.stage.style.left = `${z.cx}px`;
     this.stage.style.top = `${z.cy}px`;
+    const paysage = !this.onTitle && this.run?.screen === "map" && vh > 0 && vw / vh >= SEUIL_PAYSAGE;
+    const change = paysage !== this.paysage;
+    this.paysage = paysage;
+    this.stage.classList.toggle("paysage", paysage);
+    if (paysage) {
+      this.stage.style.height = `${STAGE_H_PAYSAGE}px`;
+      this.stage.style.transform = `translate(-50%, -50%) scale(${Math.min(vw / STAGE_W_PAYSAGE, vh / STAGE_H_PAYSAGE)})`;
+      this.fx.resize();
+      if (change && rerender && this.layer.childElementCount) this.render();
+      return;
+    }
     // Les téléphones très hauts utilisent toute la hauteur (scène allongée).
     const hgt = vw / vh < STAGE_W / STAGE_H ? Math.min(1560, Math.round((STAGE_W * vh) / vw)) : STAGE_H;
     this.stage.style.height = `${hgt}px`;
     const s = Math.min(vw / STAGE_W, vh / hgt);
     this.stage.style.transform = `translate(-50%, -50%) scale(${s})`;
     this.fx.resize();
+    if (change && rerender && this.layer.childElementCount) this.render();
   }
 
   setBackground(id: string, extraClass = "") {
@@ -203,6 +222,7 @@ export class App {
   }
 
   render() {
+    this.fit(false);
     clear(this.layer);
     clear(this.overlay);
     this.combat = null;
