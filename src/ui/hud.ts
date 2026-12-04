@@ -4,6 +4,10 @@ import { ACT_NAME } from "./app";
 import { artUrl } from "./assets";
 import { audio } from "./audio";
 import { h } from "./dom";
+import { lame } from "./identite/lame";
+
+/** Les actes se comptent en chiffres romains, comme les lames. */
+export const ROMAIN: Record<number, string> = { 1: "I", 2: "II", 3: "III" };
 
 export function relicIcon(app: App, id: string, extra = ""): HTMLElement {
   const r = relicDef(id);
@@ -27,7 +31,7 @@ export function hud(app: App, opts: { hp?: number; maxHp?: number } = {}): HTMLE
       { class: "hud-row" },
       h("div", { class: "hud-stat hp", title: "Points de vie" }, h("i", { class: "ico-heart" }), h("span", { "data-hud": "hp" }, `${hp}/${max}`)),
       h("div", { class: "hud-stat gold", title: "Or" }, h("i", { class: "ico-coin" }), h("span", { "data-hud": "gold" }, String(run.gold))),
-      h("div", { class: "hud-act" }, h("small", {}, `Acte ${run.act}`), ACT_NAME[run.act]),
+      h("div", { class: "hud-act" }, h("small", {}, `Acte ${ROMAIN[run.act] ?? run.act}`), ACT_NAME[run.act]),
       h("button", { class: "hud-btn", "aria-label": "Voir le deck", onclick: () => { audio.play("click"); app.showDeck(); } }, h("i", { class: "ico-deck" }), h("span", {}, String(run.deck.length))),
       h("button", { class: "hud-btn", "aria-label": "Menu", onclick: () => openMenu(app) }, h("i", { class: "ico-menu" })),
     ),
@@ -54,9 +58,9 @@ export function openMenu(app: App) {
       s.reducedMotion = v; app.fx.reduced = v; document.documentElement.classList.toggle("reduced", v); app.persist();
     }),
     h("div", { class: "menu-actions" },
-      h("button", { class: "btn", onclick: () => { m.remove(); app.toTitle(); } }, "Écran titre"),
+      lame("0", "Écran titre", { onclick: () => { m.remove(); app.toTitle(); } }),
       app.run && app.run.screen !== "victoire" && app.run.screen !== "defaite"
-        ? h("button", { class: "btn danger", onclick: () => { m.remove(); app.abandon(); } }, "Abandonner le voyage")
+        ? lame("XIII", "Abandonner le voyage", { class: "danger", onclick: () => { m.remove(); app.abandon(); } })
         : null),
   );
   const m = app.modal("Menu", body);

@@ -1,4 +1,4 @@
-type Attrs = Record<string, string | number | boolean | EventListener | undefined | null>;
+export type Attrs = Record<string, string | number | boolean | EventListener | undefined | null>;
 type Child = Node | string | number | null | undefined | false;
 
 /** Petit créateur d'éléments typé. */

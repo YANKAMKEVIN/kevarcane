@@ -1,0 +1,45 @@
+/* ═══ Cadres en plomb de vitrail : panneaux, fenêtres, réglages ═══ */
+.panel { margin: auto 26px; padding: 44px 24px 28px; border: 6px solid var(--plomb); border-radius: 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; max-height: calc(100% - 150px); overflow-y: auto;
+  background: var(--frise) top left / 100% 16px no-repeat, linear-gradient(var(--plomb), var(--plomb)) left 16px / 100% 5px no-repeat, var(--cadre-fond);
+  box-shadow: 0 0 0 2px #7a4fd044, 0 20px 50px #000c; animation: panelIn .45s cubic-bezier(.2,.8,.2,1); scrollbar-width: none; }
+.panel-title { margin: 0; font-family: var(--f-title); font-weight: 900; font-size: 34px; color: var(--or-pale); text-shadow: 0 3px 0 var(--plomb); line-height: 1.1; }
+.relic-offer, .shop-relic { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 12px 14px; border-radius: 3px; background: #150b26b8; box-shadow: inset 0 0 0 2px #7a4fd055; }
+.btn.loot { width: 100%; }
+.btn.prix { min-width: 150px; }
+.stat { display: flex; justify-content: space-between; padding: 10px 16px; border-radius: 2px; background: #150b26b8; box-shadow: inset 0 0 0 2px #7a4fd040; font-size: 19px; }
+.chip { padding: 4px 10px; border-radius: 2px; background: #ffffff14; font-size: 15px; }
+.next-goal { margin: 0; padding: 12px 18px 12px 30px; border-radius: 3px; background: linear-gradient(90deg, var(--or-pale) 0 10px, var(--plomb) 10px 14px, transparent 14px), #150b26b8; color: var(--gold2); font-weight: 800; font-size: 21px; }
+
+/* Feu de camp : deux lames debout ; événements : des lames couchées numérotées */
+.rest-options { display: flex; gap: 26px; padding: 6px 0 12px; }
+.lame-debout.rest-opt { width: 250px; height: 400px; }
+.rest-opt .lame-face { padding: 10px 16px 16px; }
+.rest-opt .lame-num { font-size: 34px; padding: 6px 0 10px; }
+.rest-opt .lame-nom { font-size: 27px; padding-top: 12px; }
+.rest-opt .lame-sous { font-size: 17px; padding-top: 5px; }
+.event-choices { width: 100%; display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
+.btn.event-choice { width: 100%; text-transform: none; letter-spacing: 0; }
+.btn.event-choice > .lame-nom { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; text-align: left; padding: 12px 20px; }
+.event-choice strong { font-size: 25px; line-height: 1.05; }
+.event-choice small { font-family: var(--f-ui); font-size: 17px; font-weight: 800; color: #4d3a73; }
+
+/* Fenêtres */
+.modal { position: absolute; inset: 0; z-index: 70; background: #0a0518e0; display: flex; align-items: center; justify-content: center; padding: 30px; animation: fade .2s; }
+.modal-box { width: 100%; max-height: 92%; display: flex; flex-direction: column; overflow: hidden; border: 6px solid var(--plomb); border-radius: 4px;
+  background: var(--frise) top left / 100% 16px no-repeat, linear-gradient(var(--plomb), var(--plomb)) left 16px / 100% 5px no-repeat, var(--cadre-fond); box-shadow: 0 0 0 2px #7a4fd044, 0 20px 60px #000; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 36px 22px 14px; border-bottom: 5px solid var(--plomb); }
+.modal-head h2 { margin: 0; font-family: var(--f-title); font-weight: 700; font-size: 28px; color: var(--or-pale); text-shadow: 0 3px 0 var(--plomb); }
+.btn-x { position: relative; --hit: -12px; flex: none; width: 68px; height: 68px; border: 5px solid var(--plomb); border-radius: 3px; font-size: 26px; font-weight: 900; color: var(--plomb); background: var(--reflet), var(--rose); }
+/* Réglages : chaque ligne est une pièce du vitrail ; les cases sont de petites lames qu'on retourne */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 96px; padding: 0 4px 5px; border-bottom: 5px solid var(--plomb); font-size: 22px; font-weight: 800; }
+.set-row input[type="range"] { width: 300px; height: 90px; margin: 0; accent-color: var(--rose); }
+.set-row input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 60px; height: 84px; margin: 0 14px; border: 5px solid var(--carton); border-radius: 6px; cursor: pointer;
+  background: repeating-linear-gradient(45deg, #2fb7b059 0 2px, transparent 2px 13px), repeating-linear-gradient(-45deg, #e24c9b4d 0 2px, transparent 2px 13px), var(--violet);
+  box-shadow: 0 3px 0 var(--carton-ombre), 0 6px 0 var(--plomb); transition: transform .26s cubic-bezier(.4,0,.2,1); }
+.set-row input[type="checkbox"]:checked { transform: rotateY(180deg);
+  background: linear-gradient(135deg, transparent 0 calc(50% - 2.5px), var(--plomb) calc(50% - 2.5px) calc(50% + 2.5px), transparent calc(50% + 2.5px)) center / 30px 30px no-repeat,
+    linear-gradient(45deg, var(--rose) 50%, var(--turquoise) 50%) center / 30px 30px no-repeat, var(--carton); }
+.reduced .set-row input[type="checkbox"] { transition: none; }
+@media (prefers-reduced-motion: reduce) { .set-row input[type="checkbox"] { transition: none; } }
+.menu-actions { display: flex; flex-direction: column; gap: 20px; margin: 14px 0 6px; }
+.toast { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); padding: 14px 24px; border: 5px solid var(--plomb); border-radius: 3px; background: var(--cadre-fond); box-shadow: inset 0 0 0 2px var(--rose), 0 10px 30px #000; font-weight: 800; font-size: 20px; animation: toast 2.6s forwards; white-space: nowrap; }

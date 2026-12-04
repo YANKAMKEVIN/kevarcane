@@ -1,0 +1,27 @@
+/* ═══ Identité « vitrail et tarot » : jetons partagés ═══
+   Matière : verre de vitrail serti de plomb (cadres, bandeaux) et carton de tarot (boutons). */
+:root {
+  --violet: #3b1e6d;
+  --rose: #e24c9b;
+  --turquoise: #2fb7b0;
+  --or-pale: #f1d27a; /* accent seulement : lettrage du titre, repères */
+  --lilas: #7a4fd0;
+  --plomb: #150b26;
+  --carton: #f3eadb;
+  --carton-ombre: #cdbfa5;
+  --encre: #24103f;
+  --verre-nuit: #1e0f3d;
+  /* reflet d'une pièce de verre : un éclat en haut à gauche, une ombre en bas */
+  --reflet: linear-gradient(155deg, #ffffff5c 0 15%, #ffffff00 15.5% 68%, #0000002b 100%);
+  /* frise de petites pièces de verre, en tête des cadres */
+  --frise: repeating-linear-gradient(90deg, var(--rose) 0 44px, var(--plomb) 44px 49px, var(--turquoise) 49px 93px, var(--plomb) 93px 98px, var(--lilas) 98px 142px, var(--plomb) 142px 147px, var(--or-pale) 147px 169px, var(--plomb) 169px 174px);
+  --cadre-fond: linear-gradient(180deg, #2a1556, #1a0c36);
+}
+.boot-gem { width: 56px; height: 56px; margin: 0 auto 16px; transform: rotate(45deg); background: conic-gradient(var(--rose), var(--or-pale), var(--turquoise), var(--lilas), var(--rose)); animation: spin 2s linear infinite; border: 5px solid var(--plomb); }
+
+/* Zone de toucher agrandie sans grossir le dessin (≥ 90 px de scène, soit 48 px à l'écran) */
+.hud-btn::before, .relic::before, .btn-x::before, .map-node::before, .pile::before { content: ""; position: absolute; inset: var(--hit, -8px); border-radius: 0; }
+
+/* Clavier : focus toujours visible (souris et doigt n'affichent rien) */
+:focus-visible { outline: 4px solid var(--or-pale); outline-offset: 4px; }
+.modal :focus-visible, .panel :focus-visible { outline-color: #fff; }

@@ -10,6 +10,7 @@ import { cardEl } from "../card";
 import { activatable, clear, h, isInteractiveTarget, wait } from "../dom";
 import { guideCombat } from "../guide";
 import { hud } from "../hud";
+import { lame } from "../identite/lame";
 import { CombatFx, type CombatHost } from "./combat-fx";
 import { INTENT_ICON, hpBar, resonanceMeter, statusRow } from "./combat-widgets";
 
@@ -192,7 +193,7 @@ export class CombatView implements CombatHost {
         h("div", { class: "piles" },
           h("button", { class: "pile", title: "Pioche", onclick: () => this.showPile("Pioche", this.c.draw) }, h("b", {}, String(this.c.draw.length)), h("small", {}, "pioche")),
           h("button", { class: "pile", title: "Défausse", onclick: () => this.showPile("Défausse", this.c.discard) }, h("b", {}, String(this.c.discard.length)), h("small", {}, "défausse")))),
-      h("button", { class: "btn end-turn", "data-test": "end-turn", onclick: () => void this.endTurn() }, "Fin du tour"),
+      lame("X", "Fin du tour", { class: "primary end-turn", "data-test": "end-turn", onclick: () => void this.endTurn() }),
     );
   }
 

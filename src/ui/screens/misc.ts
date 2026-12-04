@@ -9,7 +9,8 @@ import { artUrl } from "../assets";
 import { audio } from "../audio";
 import { cardEl } from "../card";
 import { activatable, h } from "../dom";
-import { hud, relicIcon } from "../hud";
+import { hud, relicIcon, ROMAIN } from "../hud";
+import { lame, lameDebout } from "../identite/lame";
 
 function panel(title: string, sub: string | null, ...body: (HTMLElement | null)[]): HTMLElement {
   return h("div", { class: "panel" }, h("h2", { class: "panel-title" }, title), sub ? h("p", { class: "panel-sub" }, sub) : null, ...body);
@@ -19,7 +20,7 @@ function relicBlock(app: App, id: string, onTake: (() => void) | null): HTMLElem
   const r = relicDef(id);
   return h("div", { class: "relic-offer" }, relicIcon(app, id, "big"),
     h("div", {}, h("strong", {}, r.name), h("p", {}, r.text)),
-    onTake ? h("button", { class: "btn primary", "data-test": "take-relic", onclick: onTake }, "Prendre") : null);
+    onTake ? lame("XIX", "Prendre", { class: "primary", "data-test": "take-relic", onclick: onTake }) : null);
 }
 
 export function renderScreen(app: App): HTMLElement {
@@ -43,7 +44,7 @@ function reward(app: App): HTMLElement {
   app.setBackground(({ 1: "fond_dunes", 2: "fond_sylve", 3: "fond_citadelle" } as Record<number, string>)[run.act] ?? "fond_dunes", "dim");
   const items: HTMLElement[] = [];
   if (!r.goldTaken)
-    items.push(h("button", { class: "loot gold-loot", "data-test": "take-gold", onclick: () => { audio.play("coin"); void app.act({ t: "takeGold" }); } }, h("i", { class: "ico-coin" }), `${r.gold} pièces d'or`));
+    items.push(lame(h("i", { class: "ico-coin" }), `${r.gold} pièces d'or`, { class: "loot gold-loot", "data-test": "take-gold", onclick: () => { audio.play("coin"); void app.act({ t: "takeGold" }); } }));
   if (r.relic) items.push(relicBlock(app, r.relic, () => { audio.play("heal"); void app.act({ t: "takeRelic" }); }));
   if (r.relicChoices)
     items.push(h("div", { class: "relic-choices" }, h("h3", {}, "Choisis un talisman de gardien"),
@@ -59,11 +60,11 @@ function reward(app: App): HTMLElement {
         el.addEventListener("click", () => { audio.play("card"); void app.act({ t: "takeCard", index: i }); });
         return activatable(el);
       })),
-      h("button", { class: "btn ghost", "data-test": "skip-cards", onclick: () => { audio.play("click"); void app.act({ t: "skipCards" }); } }, "Passer"));
+      lame("XII", "Passer", { class: "ghost", "data-test": "skip-cards", onclick: () => { audio.play("click"); void app.act({ t: "skipCards" }); } }));
   }
   return h("section", { class: "screen reward-screen" }, hud(app),
     panel(winTitle(run), "Les Prismes vibrent encore de la bataille.", ...items, cards,
-      h("button", { class: "btn big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }, "Continuer le voyage")));
+      lame("VII", "Continuer le voyage", { class: "big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } })));
 }
 
 function shop(app: App): HTMLElement {
@@ -84,17 +85,17 @@ function shop(app: App): HTMLElement {
     h("div", { class: `shop-relic${it.sold ? " sold" : ""}` }, relicIcon(app, it.id, "big"),
       h("div", {}, h("strong", {}, relicDef(it.id).name), h("p", {}, relicDef(it.id).text)),
       it.sold ? h("span", { class: "price" }, "Vendu")
-        : h("button", { class: "btn", disabled: run.gold < it.price, onclick: () => { audio.play("coin"); void app.act({ t: "buyRelic", index: i }); } }, h("i", { class: "ico-coin" }), String(it.price))));
-  const remove = h("button", {
-    class: "btn", disabled: s.removeUsed || run.gold < s.removePrice || run.deck.length <= 5,
+        : lame(h("i", { class: "ico-coin" }), String(it.price), { class: "prix", disabled: run.gold < it.price, "aria-label": `Acheter ${relicDef(it.id).name}. Prix : ${it.price} pièces.`, onclick: () => { audio.play("coin"); void app.act({ t: "buyRelic", index: i }); } })));
+  const remove = lame("XVI", s.removeUsed ? "Service utilisé" : `Retirer une carte · ${s.removePrice} or`, {
+    disabled: s.removeUsed || run.gold < s.removePrice || run.deck.length <= 5,
     onclick: () => app.showDeck("Retirer une carte", (uid) => void app.act({ t: "removeCard", uid })),
-  }, s.removeUsed ? "Service utilisé" : `Retirer une carte · ${s.removePrice} or`);
+  });
   return h("section", { class: "screen shop-screen" }, hud(app),
     panel("Le marchand ambulant", "« Des cartes qui brillent, des talismans qui chantent… »",
       h("div", { class: "shop-grid" }, ...cards),
       h("div", { class: "shop-relics" }, ...relics),
       h("div", { class: "row" }, remove,
-        h("button", { class: "btn primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }, "Partir"))));
+        lame("VII", "Partir", { class: "primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }))));
 }
 
 function rest(app: App): HTMLElement {
@@ -104,13 +105,14 @@ function rest(app: App): HTMLElement {
   return h("section", { class: "screen rest-screen" }, hud(app),
     panel("Feu de camp", "Les flammes changent de couleur au rythme de ta respiration.",
       h("div", { class: "rest-options" },
-        h("button", { class: "rest-opt", "data-test": "rest-heal", onclick: () => { audio.play("heal"); void app.act({ t: "restHeal" }); } },
-          h("span", { class: "rest-ico heal" }, "✚"), h("strong", {}, "Se reposer"), h("small", {}, `Soigne ${Math.min(healAmt, run.maxHp - run.hp)} PV`)),
-        h("button", {
-          class: "rest-opt", "data-test": "rest-upgrade",
-          disabled: !run.deck.some(canUpgrade),
-          onclick: () => app.showDeck("Améliorer une carte", (uid) => { audio.play("chain"); void app.act({ t: "restUpgrade", uid }); }, (uid) => canUpgrade(run.deck.find((c) => c.uid === uid)!)),
-        }, h("span", { class: "rest-ico up" }, "✦"), h("strong", {}, "Méditer"), h("small", {}, "Améliore une carte")))));
+        lameDebout({ arcane: "XVII", nom: "Se reposer", sous: `Soigne ${Math.min(healAmt, run.maxHp - run.hp)} PV`, motif: "etoile",
+          attrs: { class: "rest-opt", "data-test": "rest-heal", onclick: () => { audio.play("heal"); void app.act({ t: "restHeal" }); } } }),
+        lameDebout({ arcane: "IX", nom: "Méditer", sous: "Améliore une carte", motif: "lanterne",
+          attrs: {
+            class: "rest-opt", "data-test": "rest-upgrade",
+            disabled: !run.deck.some(canUpgrade),
+            onclick: () => app.showDeck("Améliorer une carte", (uid) => { audio.play("chain"); void app.act({ t: "restUpgrade", uid }); }, (uid) => canUpgrade(run.deck.find((c) => c.uid === uid)!)),
+          } }))));
 }
 
 function event(app: App): HTMLElement {
@@ -121,11 +123,11 @@ function event(app: App): HTMLElement {
   const body = e.resolved === null
     ? h("div", { class: "event-choices" }, ...d.choices.map((c, i) => {
       const can = !c.needGold || run.gold >= c.needGold;
-      return h("button", { class: "event-choice", disabled: !can, "data-test": `choice-${i}`, onclick: () => { audio.play("click"); void app.act({ t: "eventChoice", index: i }); } },
-        h("strong", {}, c.label), h("small", {}, c.detail));
+      return lame(ROMAIN[i + 1] ?? String(i + 1), [h("strong", {}, c.label), h("small", {}, c.detail)],
+        { class: "event-choice", disabled: !can, "data-test": `choice-${i}`, onclick: () => { audio.play("click"); void app.act({ t: "eventChoice", index: i }); } });
     }))
     : h("div", {}, h("p", { class: "event-result" }, `Tu as choisi : ${e.resolved}.`),
-      h("button", { class: "btn big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }, "Continuer"));
+      lame("VII", "Continuer", { class: "big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }));
   return h("section", { class: "screen event-screen" }, hud(app), panel(d.title, null, h("p", { class: "event-text" }, d.text), body));
 }
 
@@ -138,17 +140,17 @@ function treasure(app: App): HTMLElement {
     panel("Un coffre ancien", t.relic ? "Une lumière dorée s'échappe du couvercle." : "Le coffre contenait 75 pièces d'or.",
       h("div", { class: "chest", style: url ? `background-image:url(${url})` : "" }),
       t.relic && !t.taken ? relicBlock(app, t.relic, () => { audio.play("heal"); void app.act({ t: "takeRelic" }); }) : null,
-      h("button", { class: "btn big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } }, "Continuer")));
+      lame("VII", "Continuer", { class: "big primary", "data-test": "leave", onclick: () => { audio.play("click"); void app.act({ t: "leave" }); } })));
 }
 
 function actEnd(app: App): HTMLElement {
   const run = app.run!;
   app.setBackground("fond_titre", "dim");
   return h("section", { class: "screen act-screen" },
-    panel(`Acte ${run.act} accompli`, `${ACT_NAME[run.act]} retrouve sa lumière. Un fragment du Phare-Monde se rallume au loin. La caravane reprend la route.`,
+    panel(`Acte ${ROMAIN[run.act] ?? run.act} accompli`, `${ACT_NAME[run.act]} retrouve sa lumière. Un fragment du Phare-Monde se rallume au loin. La caravane reprend la route.`,
       h("p", { class: "act-next" }, `Prochaine étape : ${ACT_NAME[run.act + 1] ?? ""}`),
       h("p", { class: "panel-sub" }, "Tu récupères une grande partie de tes forces."),
-      h("button", { class: "btn big primary", "data-test": "next-act", onclick: () => { audio.play("turn"); void app.act({ t: "nextAct" }); } }, "Reprendre la route")));
+      lame("VII", "Reprendre la route", { class: "big primary", "data-test": "next-act", onclick: () => { audio.play("turn"); void app.act({ t: "nextAct" }); } })));
 }
 
 function runEnd(app: App): HTMLElement {
@@ -177,6 +179,6 @@ function runEnd(app: App): HTMLElement {
       win ? h("div", { class: "end-deck", style: q() }, ...run.deck.slice(0, 40).map((c) => h("span", { class: "chip" }, cardName(c)))) : null,
       h("p", { class: "next-goal", "data-test": "suite", style: q() }, nextGoal(sc, prev, run.act, win, ACT_NAME[run.act + 1])),
       h("div", { class: "end-actions" },
-        h("button", { class: "btn big primary", "data-test": "rejouer", onclick: replay }, win ? "Nouveau voyage" : "Rejouer"),
-        h("button", { class: "btn ghost", "data-test": "to-title", onclick: () => app.endRunToTitle() }, "Écran titre"))));
+        lame(win ? "XXI" : "XX", win ? "Tirer une nouvelle lame" : "Tirer une autre lame", { class: "big primary", "data-test": "rejouer", onclick: replay }),
+        lame("0", "Écran titre", { class: "ghost", "data-test": "to-title", onclick: () => app.endRunToTitle() }))));
 }

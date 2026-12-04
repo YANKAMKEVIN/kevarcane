@@ -4,16 +4,28 @@ Roguelite de cartes original. Enchaîne les cartes d'un même Prisme pour faire 
 
 **Jouer :** https://yankamkevin.github.io/kevarcane/
 
-## Premier contact (version 1.3.0)
+## Identité : vitrail et tarot (version 1.4.0)
+
+L'interface est fabriquée avec ce dont le jeu parle : des lames de tarot et du verre de vitrail.
+
+- **Matière** : verre coloré serti de plomb (cadres, fenêtres, bandeau du voyage, jauge de Résonance) et carton ivoire des lames de tarot (boutons).
+- **Lettrage** : Cinzel Decorative pour le titre et les numéros des lames (embarquée, woff2, latin et latin étendu ; licence OFL dans `docs/licences/`).
+- **Forme de bouton** : une lame de tarot avec son numéro romain. Couchée pour les actions courantes (`lame()`), debout pour les choix (`lameDebout()`, avec son vitrail tracé en SVG).
+- **Vocabulaire** : on ne « joue » pas, on **tire une lame** ; voyage en cours : « Retourner la lame ».
+- **Mouvement** : la lumière traverse le vitrail de la lame majeure, trois rais colorés tombent de l'imposte ; la lame choisie se retourne avant de partir. Tout est coupé en mouvement réduit (réglage du système ou du jeu).
+- Palette : violet `#3B1E6D`, rose `#E24C9B`, turquoise `#2FB7B0`, or pâle `#F1D27A` en accent.
+- Code : `src/ui/identite/` (un module par composant : `lame`, `vitrail`, `cadres`, `hud`, `titre`, `jetons`, `polices`) ; tests dans `e2e/identite.spec.ts` et `tests/vitrail.test.ts`.
+
+## Premier contact
 
 Le jeu suit la « grille top 10 » des jeux mobiles :
 
-- **Accueil à un seul bouton** : « Jouer » (puis « Continuer le voyage » ou « Nouveau voyage »), doré, sous le pouce à 75 % de la hauteur ; « Comment jouer » et « Réglages » restent discrets.
+- **Accueil à une seule lame majeure** : « Tirer une lame » (ou « Retourner la lame » si un voyage est en cours), sous le pouce à 75 % de la hauteur ; « Comment jouer » et « Réglages » sont deux lames mineures à ses côtés. En paysage, le titre passe à gauche et le tirage à droite.
 - **Deux touchers avant de jouer** : l'accueil, puis le premier combat sur la carte.
 - **Premier voyage guidé** : une main fantôme désigne un combat, puis une carte à jouer (et l'ennemi s'il y en a plusieurs) ; le reste s'assombrit. Elle disparaît à la première carte jouée et ne revient plus (`profile.tutorialDone`, champ facultatif de la sauvegarde v2). Logique pure dans `src/engine/guide.ts`.
-- **Cibles d'au moins 44 px** sur le plus petit téléphone (scène de 720 px réduite de moitié : 88 px de scène), zones de toucher agrandies pour les icônes du bandeau.
+- **Cibles d'au moins 48 px** sur un téléphone de 390 px de large pour les lames, le bandeau et les fenêtres (90 px de scène ; zones de toucher agrandies pour les pièces du bandeau), 44 px pour les salles de la carte.
 - **Couleurs** : texte à 4,5:1 au moins, Marée un peu bleuie pour que les quatre Prismes restent distincts en protanopie, deutéranopie et tritanopie (ΔE ≥ 10, `tests/palette.test.ts`) ; le nom du Prisme est aussi écrit sur chaque carte, et l'aperçu de Fusion porte le symbole « ✦ Fusion ».
-- **Fin de voyage** : titres de victoire qui changent (`src/engine/praise.ts`), une phrase qui nomme l'exploit ou dit face à qui la lanterne s'est éteinte, éléments en file toutes les 300 ms, le prochain record en dernier ; « Rejouer » relance en un toucher.
+- **Fin de voyage** : titres de victoire qui changent (`src/engine/praise.ts`), une phrase qui nomme l'exploit ou dit face à qui la lanterne s'est éteinte, éléments en file toutes les 300 ms, le prochain record en dernier ; « Tirer une autre lame » relance en un toucher.
 - `e2e/grille.spec.ts` mesure tout cela au téléphone à chaque PR.
 
 ## Appli Android
