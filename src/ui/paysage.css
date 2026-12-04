@@ -1,3 +1,12 @@
+/* ───── Titre en paysage (App.fit) : la plaque à gauche, le tirage à droite ───── */
+.paysage .title-screen .rais { height: 624px; }
+.paysage .title-screen .rai.r2 { left: 520px; }
+.paysage .title-screen .rai.r3 { left: 980px; }
+.paysage .title-screen .plaque-titre { left: 24px; top: auto; bottom: 44px; max-width: 500px; }
+.paysage .title-screen .titre-jeu { font-size: 56px; }
+.paysage .title-screen .tirage { left: auto; right: 14px; width: 720px; top: 404px; }
+.paysage .bg.title { background-position: center 30%; }
+
 /* ───── Carte en paysage (App.fit) : le voyage se lit de gauche à droite, légende en colonne à gauche ───── */
 .stage.paysage { width: 1280px; }
 .paysage .map-screen { display: grid; grid-template-columns: 170px 1fr; grid-template-rows: auto 1fr; }
@@ -5,9 +14,9 @@
 .paysage .map-scroll { grid-column: 2; grid-row: 2; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); align-self: center; }
 .paysage .map-legend { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; padding: 0 0 0 22px; font-size: 16px; background: linear-gradient(90deg, #0d1030f0, #0d103000); }
 .paysage .map-screen > .hud { display: flex; align-items: center; gap: 16px; padding: 8px 18px 2px; }
-.paysage .map-screen .hud-row { display: contents; }
-.paysage .map-screen .hud-stat { order: 0; } .paysage .map-screen .relic-row { order: 1; margin-top: 0; min-height: 0; flex-wrap: nowrap; }
-.paysage .map-screen .hud-act { order: 2; } .paysage .map-screen .hud-btn { order: 3; }
-.paysage .map-screen .guide-tip { left: 14px; top: 104px; transform: none; width: 156px; padding: 12px 14px; border-radius: 22px; white-space: normal; text-align: center; font-size: 18px; }
+.paysage .map-screen .hud-row { flex: 1; }
+.paysage .map-screen .relic-row { margin: 0; min-height: 0; flex-wrap: nowrap; }
+.paysage .map-screen .relic-row:empty { display: none; }
+.paysage .map-screen .guide-tip { left: 14px; top: 104px; transform: none; width: 156px; padding: 12px 14px; white-space: normal; text-align: center; font-size: 18px; }
 .paysage .map-screen .node-label { top: 50%; left: 100%; margin: 0 0 0 10px; transform: translateY(-50%); }
 .paysage .map-legend { justify-content: flex-end; padding-bottom: 28px; }

@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Grille tirée du top 10 mobile, mesurée au téléphone (le projet « desktop » passe ce fichier) :
- * accueil à un seul gros bouton sous le pouce, deux touchers avant de jouer, main fantôme sur le
+ * accueil à une seule lame majeure sous le pouce, deux touchers avant de jouer, main fantôme sur le
  * combat puis sur la carte à jouer, première carte jouée en moins de 10 s, cibles d'au moins
  * 44 px, contrastes, et fin de voyage qui arrive en file et finit sur ce qui attend la joueuse.
  */
@@ -32,7 +32,8 @@ function contrast(css: string, bg: number[]): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 const NIGHT = [13, 16, 48]; // --night, sous les textes clairs posés sur les illustrations assombries
-const PANEL = [29, 23, 71]; // haut du panneau de fin de voyage, sa partie la plus claire
+const PANEL = [42, 21, 86]; // haut du cadre de fin de voyage (#2a1556), sa partie la plus claire
+const CARTON = [243, 234, 219]; // carton des lames (boutons)
 
 async function readable(page: Page, selectors: string[], bg: number[]) {
   for (const sel of selectors) {
@@ -73,7 +74,7 @@ async function center(l: Locator) {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
 
-test("grille : un gros bouton à l'accueil, deux touchers avant de jouer, première carte guidée en moins de 10 s", async ({ page }) => {
+test("grille : une lame majeure à l'accueil, deux touchers avant de jouer, première carte guidée en moins de 10 s", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/?seed=101");
@@ -82,10 +83,11 @@ test("grille : un gros bouton à l'accueil, deux touchers avant de jouer, premi�
   await page.goto("/?seed=101");
   const h = page.viewportSize()!.height;
 
-  // Accueil : un seul bouton doré, centré entre 72 et 79 % de la hauteur, au moins 240 × 52.
+  // Accueil : une seule lame majeure (« Tirer une lame »), centrée entre 72 et 79 % de la hauteur, au moins 240 × 52.
   const hero = page.getByTestId("new-run");
-  await expect(hero).toHaveText("Jouer");
-  await expect(page.locator(".title-screen .primary")).toHaveCount(1);
+  await expect(hero.locator(".lame-nom")).toHaveText("Tirer une lame");
+  await expect(hero).toHaveAccessibleName("Tirer une lame. Premier voyage");
+  await expect(page.locator(".title-screen .majeure")).toHaveCount(1);
   await settled(page);
   const b = (await hero.boundingBox())!;
   expect((b.y + b.height / 2) / h).toBeGreaterThanOrEqual(0.72);
@@ -93,7 +95,8 @@ test("grille : un gros bouton à l'accueil, deux touchers avant de jouer, premi�
   expect(b.width).toBeGreaterThanOrEqual(240);
   expect(b.height).toBeGreaterThanOrEqual(52);
   await targetsAtLeast44(page, ".title-screen");
-  await readable(page, [".tagline", ".title-more .btn", ".title-stats span", ".version"], NIGHT);
+  await readable(page, [".tagline", ".title-stats span", ".version"], NIGHT);
+  await readable(page, [".majeure .lame-nom", ".majeure .lame-sous", ".tirage-cote .lame-nom", ".tirage .lame-num"], CARTON);
 
   // Toucher 1 : la carte du voyage, la main désigne un combat de départ, les autres salles s'effacent.
   let taps = 0;

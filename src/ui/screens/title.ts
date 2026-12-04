@@ -1,41 +1,67 @@
 import type { App } from "../app";
-import { artUrl } from "../assets";
+import { ACT_NAME } from "../app";
 import { audio } from "../audio";
 import { h } from "../dom";
 import { openMenu } from "../hud";
+import { lame, lameDebout, retournerPuis } from "../identite/lame";
+import { vitrailImposte } from "../identite/vitrail";
 import { VERSION } from "../../native/version";
 
+/** Le verbe du jeu : on ne « joue » pas, on tire une lame. */
+export const VERBE = "Tirer une lame";
+export const VERBE_REPRENDRE = "Retourner la lame";
+
+/**
+ * Écran titre : un tirage de tarot posé sur la peinture. La lame majeure (sous le pouce, à 75 %
+ * de la hauteur) lance ou reprend le voyage ; les lames mineures l'entourent. Chaque lame se
+ * retourne quand on la choisit.
+ */
 export function renderTitle(app: App): HTMLElement {
   const p = app.save.profile;
-  const canContinue = !!app.run && app.run.screen !== "victoire" && app.run.screen !== "defaite";
-  const logo = artUrl("logo");
-  const go = (f: () => void) => () => { audio.unlock(); audio.play("click"); f(); };
+  const run = app.run;
+  const canContinue = !!run && run.screen !== "victoire" && run.screen !== "defaite";
+  /** La lame se retourne, puis l'action part. */
+  const go = (f: () => void) => (e: Event) => {
+    audio.unlock();
+    audio.play("card");
+    retournerPuis(e.currentTarget as HTMLElement, app.animScale, f);
+  };
   const newRun = go(() => {
     if (!canContinue) return app.newGame();
     const ok = h("div", { class: "confirm" },
       h("p", {}, "Un voyage est en cours. Le remplacer ?"),
       h("div", { class: "row" },
-        h("button", { class: "btn danger", onclick: () => app.newGame() }, "Nouveau voyage"),
-        h("button", { class: "btn", onclick: () => m.remove() }, "Annuler")));
+        lame("XIII", "Nouveau voyage", { class: "danger", onclick: () => app.newGame() }),
+        lame("XII", "Annuler", { onclick: () => m.remove() })));
     const m = app.modal("Nouveau voyage", ok);
   });
-  // Un seul gros bouton doré sous le pouce (75 % de la hauteur) ; le reste en boutons discrets.
-  const main = canContinue
-    ? h("button", { class: "btn hero primary", "data-test": "continue", onclick: go(() => app.continueGame()) }, "Continuer le voyage")
-    : h("button", { class: "btn hero primary", "data-test": "new-run", onclick: newRun }, p.runs === 0 ? "Jouer" : "Nouveau voyage");
+  const majeure = canContinue
+    ? lameDebout({ arcane: "VII", nom: VERBE_REPRENDRE, sous: `Acte ${run.act} · ${ACT_NAME[run.act] ?? ""}`, motif: "route",
+      attrs: { class: "majeure", "data-test": "continue", onclick: go(() => app.continueGame()) } })
+    : lameDebout({ arcane: "I", nom: VERBE, sous: p.runs === 0 ? "Premier voyage" : "Nouveau voyage", motif: "prisme",
+      attrs: { class: "majeure", "data-test": "new-run", onclick: newRun } });
+  const regles = lameDebout({ arcane: "II", nom: "Comment jouer", motif: "livre", attrs: { onclick: go(() => howTo(app)) } });
+  const reglages = lameDebout({ arcane: "XIV", nom: "Réglages", motif: "balance", attrs: { onclick: go(() => openMenu(app)) } });
+  const nouvelle = canContinue
+    ? lameDebout({ arcane: "I", nom: VERBE, sous: "Nouveau voyage", motif: "prisme", attrs: { "data-test": "new-run", onclick: newRun } })
+    : null;
+  const imposte = h("div", { class: "imposte", "aria-hidden": "true" });
+  imposte.innerHTML = vitrailImposte();
   return h(
     "section",
     { class: "screen title-screen" },
-    h("div", { class: "title-logo" },
-      logo ? h("img", { src: logo, alt: "Kevarcane" }) : h("h1", { class: "logo-text" }, "KEVARCANE"),
-      h("p", { class: "tagline" }, "Rallume le Phare-Monde. Fais résonner les Prismes.")),
-    h("div", { class: "title-cta" }, main),
-    h("div", { class: "title-more" },
-      canContinue ? h("button", { class: "btn ghost", "data-test": "new-run", onclick: newRun }, "Nouveau voyage") : null,
-      h("button", { class: "btn ghost", onclick: () => howTo(app) }, "Comment jouer"),
-      h("button", { class: "btn ghost", onclick: () => openMenu(app) }, "Réglages")),
-    h("div", { class: "title-stats" },
-      h("span", {}, `Voyages : ${p.runs}`), h("span", {}, `Victoires : ${p.wins}`), h("span", {}, `Meilleur score : ${p.bestScore}`)),
+    imposte,
+    // la lumière traverse le vitrail : trois rais colorés tombent sur la peinture
+    h("div", { class: "rais", "aria-hidden": "true" }, h("i", { class: "rai r1" }), h("i", { class: "rai r2" }), h("i", { class: "rai r3" })),
+    h("header", { class: "plaque-titre" },
+      h("h1", { class: "titre-jeu" }, "Kevarcane"),
+      h("p", { class: "tagline" }, "Rallume le Phare-Monde. Fais résonner les Prismes."),
+      h("p", { class: "title-stats" },
+        h("span", {}, `Voyages : ${p.runs}`), h("span", {}, `Victoires : ${p.wins}`), h("span", {}, `Meilleur score : ${p.bestScore}`))),
+    h("nav", { class: "tirage", "aria-label": "Tirage" },
+      majeure,
+      h("div", { class: "tirage-cote gauche" }, nouvelle ?? regles),
+      h("div", { class: "tirage-cote droite" }, nouvelle ? regles : null, reglages)),
     h("div", { class: "version" }, `v${VERSION}`),
   );
 }

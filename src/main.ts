@@ -1,6 +1,5 @@
-// Polices embarquées (alphabet latin seulement) : jeu jouable hors ligne, rendu identique partout.
-import "@fontsource/cinzel-decorative/latin-700.css";
-import "@fontsource/cinzel-decorative/latin-900.css";
+// Polices embarquées (latin ; latin étendu aussi pour le lettrage du titre) : jeu jouable hors ligne, rendu identique partout.
+import "./ui/identite/polices.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/cormorant-garamond/latin-700.css";
@@ -8,6 +7,11 @@ import "@fontsource/nunito-sans/latin-600.css";
 import "@fontsource/nunito-sans/latin-800.css";
 import "@fontsource/nunito-sans/latin-900.css";
 import "./ui/styles.css";
+import "./ui/identite/jetons.css";
+import "./ui/identite/lame.css";
+import "./ui/identite/cadres.css";
+import "./ui/identite/hud.css";
+import "./ui/identite/titre.css";
 import "./ui/paysage.css";
 import { App } from "./ui/app";
 import { loadManifest, preload } from "./ui/assets";
@@ -16,7 +20,7 @@ import { audio } from "./ui/audio";
 import { openMenu } from "./ui/hud";
 import { initNatif } from "./native/natif";
 
-const CRITICAL = ["fond_titre", "logo", "fond_carte", "heroine", "fond_dunes"];
+const CRITICAL = ["fond_titre", "fond_carte", "heroine", "fond_dunes"];
 
 async function boot() {
   const root = document.getElementById("app")!;

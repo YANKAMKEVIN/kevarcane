@@ -17,10 +17,10 @@ import { margesDe, zoneSure } from "./zone";
 
 export const STAGE_W = 720;
 export const STAGE_H = 1280;
-/** Carte du voyage en paysage : scène large, le chemin se lit de gauche à droite. */
+/** Titre et carte du voyage en paysage : scène large (le tirage à côté du titre, le chemin de gauche à droite). */
 export const STAGE_W_PAYSAGE = 1280;
 export const STAGE_H_PAYSAGE = 720;
-/** Au-delà de ce rapport largeur / hauteur, la carte passe en paysage. */
+/** Au-delà de ce rapport largeur / hauteur, le titre et la carte passent en paysage. */
 export const SEUIL_PAYSAGE = 1.25;
 
 const ACT_BG: Record<number, string> = { 1: "fond_dunes", 2: "fond_sylve", 3: "fond_citadelle" };
@@ -45,7 +45,7 @@ export class App {
   lastBest: { bestScore: number; bestAct: number } | null = null;
   /** Multiplicateur global des durées d'animation (tests : ~0). */
   animScale = 1;
-  /** La carte est dessinée en paysage (scène 1280 × 720). */
+  /** Le titre ou la carte sont dessinés en paysage (scène 1280 × 720). */
   paysage = false;
 
   constructor(root: HTMLElement, kv: KV) {
@@ -93,7 +93,8 @@ export class App {
     const vh = z.hauteur;
     this.stage.style.left = `${z.cx}px`;
     this.stage.style.top = `${z.cy}px`;
-    const paysage = !this.onTitle && this.run?.screen === "map" && vh > 0 && vw / vh >= SEUIL_PAYSAGE;
+    const large = this.onTitle || !this.run || this.run.screen === "map";
+    const paysage = large && vh > 0 && vw / vh >= SEUIL_PAYSAGE;
     const change = paysage !== this.paysage;
     this.paysage = paysage;
     this.stage.classList.toggle("paysage", paysage);

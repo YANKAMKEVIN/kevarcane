@@ -1,0 +1,42 @@
+/* ═══ Écran titre : un tirage de tarot sous une imposte de vitrail ═══ */
+.title-screen { display: block; }
+.imposte { position: absolute; left: 0; right: 0; top: 0; height: 96px; overflow: hidden; box-shadow: 0 8px 18px #0008; }
+.imposte svg { display: block; }
+
+/* Mouvement signature : trois rais colorés tombent du vitrail et respirent lentement */
+.rais { position: absolute; left: 0; right: 0; top: 96px; height: 640px; overflow: hidden; pointer-events: none; }
+.rai { position: absolute; top: 0; width: 170px; height: 100%; transform-origin: 50% 0; transform: skewX(-16deg); opacity: .2;
+  background: linear-gradient(180deg, var(--c), transparent 88%); animation: rai 9s ease-in-out infinite alternate; }
+.rai.r1 { left: 90px; --c: var(--rose); }
+.rai.r2 { left: 330px; --c: var(--turquoise); animation-delay: -3s; }
+.rai.r3 { left: 560px; --c: var(--or-pale); animation-delay: -6s; }
+@keyframes rai { from { opacity: .08; transform: skewX(-18deg) translateX(-14px); } to { opacity: .3; transform: skewX(-13deg) translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .rai { animation: none; } }
+.reduced .rai { animation: none !important; }
+
+/* Plaque du titre : verre violet serti de plomb, calé à gauche sous l'imposte */
+.plaque-titre { position: absolute; left: 26px; top: 126px; max-width: 640px; padding: 22px 30px 18px 26px; border: 6px solid var(--plomb); border-radius: 4px;
+  background: linear-gradient(90deg, var(--rose) 0 12px, var(--plomb) 12px 17px, transparent 17px), linear-gradient(180deg, #2a1556f0, #1a0c36f2);
+  box-shadow: inset 0 0 0 2px #7a4fd055, 0 14px 30px #000a; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+.titre-jeu { margin: 0 0 0 14px; font-family: var(--f-title); font-weight: 900; font-size: 70px; line-height: 1; letter-spacing: .01em; color: var(--or-pale); text-shadow: 0 4px 0 var(--plomb); }
+.tagline { margin: 10px 0 0 14px; font-family: var(--f-serif); font-style: italic; font-weight: 500; font-size: 26px; line-height: 1.15; color: var(--carton); }
+.title-stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 0 14px; padding-top: 10px; border-top: 3px solid var(--plomb); color: var(--ink-dim); font-size: 17px; font-weight: 800; }
+.version { position: absolute; right: 14px; bottom: 6px; color: var(--ink-dim); font-size: 14px; text-shadow: 0 1px 2px #000; }
+
+/* Le tirage : la lame majeure sous le pouce (75 % de la hauteur), les mineures de part et d'autre */
+.tirage { position: absolute; left: 0; right: 0; top: 75%; height: 0; }
+.tirage > .majeure { position: absolute; left: 145px; top: -290px; }
+.tirage-cote { position: absolute; top: -290px; width: 145px; height: 580px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 24px; padding-bottom: 6px; }
+.tirage-cote.gauche { left: 0; }
+.tirage-cote.droite { right: 0; }
+.tirage-cote.gauche .lame-debout { transform: rotate(-3deg); }
+.tirage-cote.droite .lame-debout { transform: rotate(3deg); }
+.tirage-cote.droite .lame-debout + .lame-debout { transform: rotate(-2deg); }
+/* les lames arrivent face cachée et se retournent l'une après l'autre */
+.tirage .lame-corps { animation: retourne .6s cubic-bezier(.3,.9,.3,1) both; }
+.tirage-cote.gauche .lame-corps { animation-delay: .12s; }
+.tirage-cote.droite .lame-corps { animation-delay: .24s; }
+.tirage-cote.droite .lame-debout + .lame-debout .lame-corps { animation-delay: .36s; }
+@keyframes retourne { from { transform: rotateY(180deg) translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { .tirage .lame-corps, .plaque-titre { animation: none; } }
+.reduced .tirage .lame-corps, .reduced .plaque-titre { animation: none !important; }
