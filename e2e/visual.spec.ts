@@ -28,7 +28,7 @@ async function start(page: Page) {
   await page.goto(`/?anim=0&seed=${SEED}`);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/?anim=0&seed=${SEED}`);
-  await expect(page).toHaveTitle("Kevarcane");
+  await expect(page).toHaveTitle("Le Grimoire — Roguelite de cartes");
   await expect(page.locator("[data-test=new-run]")).toBeVisible();
 }
 

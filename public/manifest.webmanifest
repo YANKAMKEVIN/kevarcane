@@ -1,1 +1,23 @@
-{ "name": "Kevarcane", "short_name": "Kevarcane", "start_url": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#0d1030", "theme_color": "#0d1030", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{
+  "name": "Le Grimoire — Roguelite de cartes",
+  "short_name": "Le Grimoire",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0d1030",
+  "theme_color": "#0d1030",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
