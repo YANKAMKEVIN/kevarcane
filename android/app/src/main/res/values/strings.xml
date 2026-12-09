@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">KEVARCANE</string>
-    <string name="title_activity_main">KEVARCANE</string>
+    <string name="app_name">Le Grimoire</string>
+    <string name="title_activity_main">Le Grimoire</string>
     <string name="package_name">dev.kevin.kevarcane</string>
     <string name="custom_url_scheme">dev.kevin.kevarcane</string>
 </resources>
