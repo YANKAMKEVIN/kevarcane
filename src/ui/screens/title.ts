@@ -54,7 +54,7 @@ export function renderTitle(app: App): HTMLElement {
     // la lumière traverse le vitrail : trois rais colorés tombent sur la peinture
     h("div", { class: "rais", "aria-hidden": "true" }, h("i", { class: "rai r1" }), h("i", { class: "rai r2" }), h("i", { class: "rai r3" })),
     h("header", { class: "plaque-titre" },
-      h("h1", { class: "titre-jeu" }, "Kevarcane"),
+      h("h1", { class: "titre-jeu" }, "Le Grimoire"),
       h("p", { class: "tagline" }, "Rallume le Phare-Monde. Fais résonner les Prismes."),
       h("p", { class: "title-stats" },
         h("span", {}, `Voyages : ${p.runs}`), h("span", {}, `Victoires : ${p.wins}`), h("span", {}, `Meilleur score : ${p.bestScore}`))),

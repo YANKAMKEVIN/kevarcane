@@ -53,7 +53,7 @@ test("titre : on tire une lame ; le tirage propose trois lames nommées et numé
     { debut: "Régla", numero: "XIV", cache: true },
   ]);
   // lettrage du titre : Cinzel Decorative, embarquée et chargée
-  const h1 = page.getByRole("heading", { level: 1, name: "Kevarcane" });
+  const h1 = page.getByRole("heading", { level: 1, name: "Le Grimoire" });
   await expect(h1).toBeVisible();
   expect(await h1.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Cinzel Decorative/);
   expect(await page.evaluate(() => document.fonts.check('900 70px "Cinzel Decorative"'))).toBe(true);
